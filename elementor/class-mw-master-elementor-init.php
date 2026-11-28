@@ -114,11 +114,13 @@ class MW_Master_Elementor_Init {
 			MW_MASTER_VERSION
 		);
 
+		$templates_path = MW_MASTER_PATH . 'assets/css/templates.css';
+
 		wp_enqueue_style(
 			'mw-master-templates',
 			MW_MASTER_URL . 'assets/css/templates.css',
 			array(),
-			MW_MASTER_VERSION
+			is_file( $templates_path ) ? (string) filemtime( $templates_path ) : MW_MASTER_VERSION
 		);
 	}
 }

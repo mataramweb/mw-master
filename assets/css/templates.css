@@ -2657,3 +2657,64 @@
         aspect-ratio: 4 / 3;
     }
 }
+
+@media (max-width: 640px) {
+    .mwt-grid,
+    .mwt-grid--cols-2,
+    .mwt-grid--cols-3,
+    .mwt-grid--cols-4 {
+        gap: 12px;
+    }
+
+    .mwt-card,
+    .mwt-card.mwt-card--kirki {
+        border-radius: 12px;
+    }
+
+    .mwt-card__media {
+        padding: 4px 4px 0 4px;
+        box-sizing: border-box;
+    }
+
+    .mwt-card__screen {
+        border-radius: 8px 8px 4px 4px;
+    }
+
+    .mwt-card__bar {
+        padding: 10px 10px 12px;
+        gap: 6px;
+        box-sizing: border-box;
+    }
+
+    .mwt-card__head {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 6px;
+    }
+
+    .mwt-card__title {
+        flex: none;
+        width: 100%;
+        font-size: 14px;
+        line-height: 1.3;
+        white-space: normal;
+        overflow-wrap: break-word;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .mwt-card__subtitle {
+        font-size: 12px;
+        line-height: 1.45;
+    }
+
+    .mwt-card__demo-link {
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+    }
+}
+
