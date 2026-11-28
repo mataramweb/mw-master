@@ -1,0 +1,326 @@
+<?php
+
+
+/**
+ * Single Template detail page.
+ *
+ * Theme overrides: create single-template.php in the active theme.
+ *
+ * @package MW_Master
+ */
+
+
+defined('ABSPATH') || exit;
+
+get_header();
+
+while (have_posts()) :
+	the_post();
+
+	$post_id       = (int) get_the_ID();
+	$title         = (string) get_the_title();
+	$permalink     = (string) get_permalink();
+	$demo_url      = MW_Master_Template_Data::demo_url($post_id);
+	$badge         = MW_Master_Template_Data::badge($post_id);
+	$term          = MW_Master_Template_Data::primary_term($post_id);
+	$tagline       = MW_Master_Template_Data::meta($post_id, 'mwt_tagline');
+	$features      = MW_Master_Template_Data::features($post_id);
+	$tech          = MW_Master_Template_Data::tech($post_id);
+	$version       = MW_Master_Template_Data::meta($post_id, 'mwt_version');
+	$updated       = MW_Master_Template_Data::updated_label($post_id);
+	$page_count    = MW_Master_Template_Data::meta($post_id, 'mwt_pages');
+	$consult_url   = MW_Master_Template_Data::whatsapp_url($post_id);
+	$wa_label      = MW_Master_Template_Data::whatsapp_number() !== '' ? __('Konsultasi via WhatsApp', 'mw-master') : __('Hubungi Kami', 'mw-master');
+	$portfolio_url = home_url('/portofolio/');
+	$excerpt       = wp_trim_words(wp_strip_all_tags((string) get_the_excerpt()), 34, '…');
+	$category_url  = $term instanceof WP_Term
+		? add_query_arg('kategori', $term->slug, (string) get_post_type_archive_link('template')) . '#katalog'
+		: '';
+
+	$screenshot = MW_Master_Template_Data::screenshot(
+		$post_id,
+		'full',
+		array(
+			'loading'       => 'eager',
+			'fetchpriority' => 'high',
+			'decoding'      => 'async',
+			'sizes'         => '(max-width: 900px) 96vw, 1200px',
+		)
+	);
+
+	$host = '';
+
+	if ('' !== $demo_url) {
+		$host = (string) wp_parse_url($demo_url, PHP_URL_HOST);
+		$host = (string) preg_replace('/^www\./i', '', $host);
+	}
+
+	$faq_items = apply_filters(
+		'mw_master_template_faq_items',
+		array(
+			array(
+				'q' => __('Apakah saya bisa mencoba tampilan demo ini terlebih dahulu?', 'mw-master'),
+				'a' => __('Bisa. Klik tombol “Buka Live Demo” untuk melihat seluruh halaman, menu, dan tampilan responsif di HP maupun desktop secara gratis sebelum memutuskan konsep website Anda.', 'mw-master'),
+			),
+			array(
+				'q' => __('Apakah warna, logo, dan konten bisa disesuaikan dengan bisnis saya?', 'mw-master'),
+				'a' => __('Tentu saja. Contoh ini ditampilkan sebagai referensi tampilan dan struktur. Tim Mataram Web akan menyesuaikan logo, palet warna, foto, teks, serta fitur sesuai identitas bisnis Anda.', 'mw-master'),
+			),
+			array(
+				'q' => __('Apakah halaman ini menjual file tema secara terpisah?', 'mw-master'),
+				'a' => __('Tidak. Halaman ini khusus sebagai produk display dan galeri contoh website untuk layanan jasa pembuatan website terima beres di Mataram Web, pelengkap halaman Portofolio klien kami.', 'mw-master'),
+			),
+			array(
+				'q' => __('Bagaimana cara memesan website dengan tampilan seperti demo ini?', 'mw-master'),
+				'a' => __('Klik tombol konsultasi WhatsApp, sebutkan nama contoh desain ini, lalu ceritakan kebutuhan bisnis Anda. Tim kami akan menyiapkan rekomendasi paket layanan termasuk domain, hosting, dan estimasi pengerjaan.', 'mw-master'),
+			),
+		),
+		$post_id
+	);
+
+	$related_args = array(
+		'post_type'      => 'template',
+		'post_status'    => 'publish',
+		'posts_per_page' => 3,
+		'post__not_in'   => array($post_id),
+		'no_found_rows'  => true,
+	);
+
+	if ($term instanceof WP_Term) {
+		$related_args['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+			array(
+				'taxonomy' => 'template_category',
+				'field'    => 'term_id',
+				'terms'    => array($term->term_id),
+			),
+		);
+	}
+
+	$related = new WP_Query($related_args);
+	?>
+
+	<main id="primary" class="mw-main mwt-single">
+		<div class="mw-container">
+			<nav class="mwt-crumbs" aria-label="<?php esc_attr_e('Breadcrumb', 'mw-master'); ?>">
+				<a href="<?php echo esc_url(home_url('/')); ?>"><?php esc_html_e('Beranda', 'mw-master'); ?></a>
+				<span aria-hidden="true">/</span>
+				<a href="<?php echo esc_url((string) get_post_type_archive_link('template')); ?>"><?php esc_html_e('Demo Website', 'mw-master'); ?></a>
+				<span aria-hidden="true">/</span>
+				<span aria-current="page"><?php echo esc_html($title); ?></span>
+			</nav>
+
+			<article id="post-<?php the_ID(); ?>" <?php post_class('mwt-single__article'); ?>>
+				<header class="mwt-single__hero mwt-single__hero--full">
+					<div class="mwt-single__media">
+						<div class="mwt-shot mwt-shot--hero">
+							<div class="mwt-shot__bar" aria-hidden="true">
+								<span class="mwt-shot__dots"><span></span><span></span><span></span></span>
+								<span class="mwt-shot__url"><?php echo esc_html('' !== $host ? $host : $title); ?></span>
+							</div>
+							<div class="mwt-shot__screen">
+								<?php if ('' !== $screenshot) : ?>
+									<?php echo $screenshot; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup generated by core. ?>
+								<?php else : ?>
+									<span class="mwt-shot__placeholder">
+										<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8"></path><path d="M12 16v4"></path></svg>
+										<?php esc_html_e('Screenshot contoh website belum tersedia', 'mw-master'); ?>
+									</span>
+								<?php endif; ?>
+							</div>
+						</div>
+						<p class="mwt-single__media-note">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8"></path><path d="M12 16v4"></path></svg>
+							<?php esc_html_e('Arahkan kursor atau klik pada gambar pratinjau untuk scroll tampilan penuh, atau buka live demo interaktif.', 'mw-master'); ?>
+						</p>
+					</div>
+				</header>
+
+				<div class="mwt-single__body">
+					<div class="mwt-single__main">
+						<section class="mwt-prose">
+							<h2><?php esc_html_e('Tentang contoh desain ini', 'mw-master'); ?></h2>
+							<?php if ('' !== trim((string) get_the_content())) : ?>
+								<?php the_content(); ?>
+							<?php else : ?>
+								<p><?php echo esc_html('' !== $excerpt ? $excerpt : $tagline); ?></p>
+							<?php endif; ?>
+						</section>
+
+						<?php if (!empty($features)) : ?>
+							<section class="mwt-features-block">
+								<h2><?php esc_html_e('Fitur yang ditampilkan', 'mw-master'); ?></h2>
+								<ul class="mwt-checks">
+									<?php foreach ($features as $feature) : ?>
+										<li>
+											<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7"></path></svg>
+											<span><?php echo esc_html($feature); ?></span>
+										</li>
+									<?php endforeach; ?>
+								</ul>
+							</section>
+						<?php endif; ?>
+
+						<?php if ($term instanceof WP_Term && '' !== trim((string) $term->description)) : ?>
+							<section class="mwt-fit">
+								<h2><?php esc_html_e('Cocok untuk', 'mw-master'); ?></h2>
+								<p><?php echo esc_html($term->description); ?></p>
+							</section>
+						<?php endif; ?>
+
+						<?php if (!empty($faq_items)) : ?>
+							<section class="mwt-faq">
+								<h2><?php esc_html_e('Pertanyaan umum', 'mw-master'); ?></h2>
+								<div class="mwt-faq__list">
+									<?php foreach ($faq_items as $item) : ?>
+										<details class="mwt-faq__item">
+											<summary>
+												<span><?php echo esc_html((string) $item['q']); ?></span>
+												<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+											</summary>
+											<p><?php echo esc_html((string) $item['a']); ?></p>
+										</details>
+									<?php endforeach; ?>
+								</div>
+							</section>
+						<?php endif; ?>
+					</div>
+
+					<aside class="mwt-single__side">
+						<div class="mwt-single__panel">
+							<div class="mwt-single__eyebrow">
+								<?php if ($term instanceof WP_Term) : ?>
+									<a class="mwt-single__cat-pill" href="<?php echo esc_url($category_url); ?>"><?php echo esc_html($term->name); ?></a>
+								<?php endif; ?>
+								<span class="mwt-status-pill">
+									<span class="mwt-status-dot" aria-hidden="true"></span>
+									<?php esc_html_e('Live Demo Aktif', 'mw-master'); ?>
+								</span>
+							</div>
+
+							<h1 class="mwt-single__title"><?php echo esc_html($title); ?></h1>
+
+							<?php if ('' !== $tagline) : ?>
+								<p class="mwt-single__tagline"><?php echo esc_html($tagline); ?></p>
+							<?php elseif ('' !== $excerpt) : ?>
+								<p class="mwt-single__tagline"><?php echo esc_html($excerpt); ?></p>
+							<?php endif; ?>
+
+							<dl class="mwt-spec-grid" aria-label="<?php esc_attr_e('Spesifikasi contoh website', 'mw-master'); ?>">
+								<div class="mwt-spec-item">
+									<dt><?php esc_html_e('Tipe', 'mw-master'); ?></dt>
+									<dd><?php esc_html_e('Produk Display', 'mw-master'); ?></dd>
+								</div>
+								<div class="mwt-spec-item">
+									<dt><?php esc_html_e('Halaman', 'mw-master'); ?></dt>
+									<dd><?php echo '' !== $page_count ? esc_html($page_count . '+ Halaman') : esc_html__('Multi Halaman', 'mw-master'); ?></dd>
+								</div>
+								<div class="mwt-spec-item">
+									<dt><?php esc_html_e('Tampilan', 'mw-master'); ?></dt>
+									<dd><?php esc_html_e('Desktop & Mobile', 'mw-master'); ?></dd>
+								</div>
+								<div class="mwt-spec-item">
+									<dt><?php echo '' !== $updated ? esc_html__('Diperbarui', 'mw-master') : esc_html__('Kustomisasi', 'mw-master'); ?></dt>
+									<dd><?php echo '' !== $updated ? esc_html($updated) : esc_html__('Penuh (Brand)', 'mw-master'); ?></dd>
+								</div>
+								<?php if (!empty($tech)) : ?>
+									<div class="mwt-spec-item mwt-spec-item--full">
+										<dt><?php esc_html_e('Teknologi & Stack', 'mw-master'); ?></dt>
+										<dd class="mwt-tech-chips">
+											<?php foreach ($tech as $tag) : ?>
+												<span class="mwt-tech-chip"><?php echo esc_html($tag); ?></span>
+											<?php endforeach; ?>
+										</dd>
+									</div>
+								<?php endif; ?>
+							</dl>
+
+							<ul class="mwt-panel-perks" aria-label="<?php esc_attr_e('Keunggulan layanan', 'mw-master'); ?>">
+								<li>
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7"></path></svg>
+									<span><?php esc_html_e('Logo, warna & konten disesuaikan bisnis Anda', 'mw-master'); ?></span>
+								</li>
+								<li>
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7"></path></svg>
+									<span><?php esc_html_e('Terima beres termasuk domain, hosting & SSL', 'mw-master'); ?></span>
+								</li>
+								<li>
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5L20 7"></path></svg>
+									<span><?php esc_html_e('Cepat diakses & ramah SEO Google', 'mw-master'); ?></span>
+								</li>
+							</ul>
+
+							<div class="mwt-single__actions">
+								<?php if ('' !== $demo_url) : ?>
+									<a class="mwt-btn mwt-btn--primary mwt-btn--lg" href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener noreferrer">
+										<?php esc_html_e('Buka Live Demo', 'mw-master'); ?>
+										<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+									</a>
+								<?php endif; ?>
+								<a class="mwt-btn <?php echo '' !== $demo_url ? 'mwt-btn--wa-outline' : 'mwt-btn--primary'; ?> mwt-btn--lg" href="<?php echo esc_url($consult_url); ?>" target="_blank" rel="noopener noreferrer">
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+									<?php esc_html_e('Buat Website Seperti Ini', 'mw-master'); ?>
+								</a>
+							</div>
+
+							<p class="mwt-single__note"><?php esc_html_e('Produk display (bukan penjualan file tema) — khusus referensi layanan pembuatan website Mataram Web.', 'mw-master'); ?></p>
+						</div>
+
+						<div class="mwt-side-help mwt-side-help--compact">
+							<div class="mwt-side-help__icon" aria-hidden="true">
+								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+							</div>
+							<div class="mwt-side-help__body">
+								<h2><?php esc_html_e('Lihat Hasil Proyek Klien', 'mw-master'); ?></h2>
+								<p><?php esc_html_e('Jelajahi 180+ website klien yang telah online di halaman Portofolio Mataram Web.', 'mw-master'); ?></p>
+								<a class="mwt-text-link" href="<?php echo esc_url($portfolio_url); ?>">
+									<?php esc_html_e('Buka Portofolio', 'mw-master'); ?>
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+								</a>
+							</div>
+						</div>
+					</aside>
+				</div>
+			</article>
+		</div>
+
+		<?php if ($related->have_posts()) : ?>
+			<section class="mwt-related">
+				<div class="mw-container">
+					<header class="mwt-section-head">
+						<span class="mwt-kicker"><?php esc_html_e('Contoh lainnya', 'mw-master'); ?></span>
+						<h2 class="mwt-section-title"><?php esc_html_e('Demo website lain di kategori yang sama', 'mw-master'); ?></h2>
+					</header>
+					<div class="mwt-grid mwt-grid--cols-3">
+						<?php
+						while ($related->have_posts()) {
+							$related->the_post();
+							MW_Master_Template_Showcase::instance()->render_card(get_post());
+						}
+						wp_reset_postdata();
+						?>
+					</div>
+				</div>
+			</section>
+		<?php endif; ?>
+
+		<section class="mwt-cta">
+			<div class="mw-container">
+				<div class="mwt-cta__box">
+					<div class="mwt-cta__copy">
+						<span class="mwt-kicker mwt-kicker--light"><?php esc_html_e('Tertarik dengan tampilan ini?', 'mw-master'); ?></span>
+						<h2><?php esc_html_e('Ceritakan kebutuhan bisnis Anda, kami bantu bangun websitenya terima beres.', 'mw-master'); ?></h2>
+						<p><?php esc_html_e('Desain bisa mengikuti contoh demo ini atau disesuaikan penuh dengan alur kerja dan karakter brand Anda bersama tim Mataram Web.', 'mw-master'); ?></p>
+					</div>
+					<div class="mwt-cta__actions">
+						<a class="mwt-btn mwt-btn--light mwt-btn--lg" href="<?php echo esc_url($consult_url); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($wa_label); ?></a>
+						<a class="mwt-btn mwt-btn--outline-light mwt-btn--lg" href="<?php echo esc_url((string) get_post_type_archive_link('template')); ?>"><?php esc_html_e('Lihat Semua Demo', 'mw-master'); ?></a>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<?php
+endwhile;
+
+get_footer();

@@ -1,0 +1,51 @@
+.mwm-metabox {
+	display: grid;
+	gap: 16px;
+}
+
+@media ( min-width: 782px ) {
+	.mwm-metabox {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+
+.mwm-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.mwm-label {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	font-weight: 600;
+}
+
+.mwm-key {
+	padding: 1px 6px;
+	border-radius: 4px;
+	background: #f0f0f1;
+	color: #646970;
+	font-size: 11px;
+	font-weight: 400;
+}
+
+.mwm-input {
+	width: 100%;
+	max-width: none;
+}
+
+.mwm-term-gambar-preview img {
+	display: block;
+	max-width: 180px;
+	height: auto;
+	margin: 8px 0;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+}
+
+.mwm-term-gambar-preview:empty {
+	display: none;
+}
