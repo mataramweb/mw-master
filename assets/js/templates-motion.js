@@ -1,62 +1,109 @@
 /**
- * Entrance and hover animation for MW Template Grid cards, powered by Motion (motion.dev).
+ * Lightweight entrance & tactile hover motion for MW Template Grid cards.
+ * Uses native IntersectionObserver + Web Animations API (zero external 140 KB bundle).
  */
 (function () {
 	'use strict';
 
-	var motion = window.Motion;
-
-	if (!motion || typeof motion.animate !== 'function' || typeof motion.inView !== 'function') {
+	if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 		return;
 	}
 
-	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-		return;
+	var EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+	var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+	var supportsWAAPI = typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
+
+	function revealCard(card, delayMs) {
+		if (card.dataset.mwtRevealed === '1') {
+			return;
+		}
+		card.dataset.mwtRevealed = '1';
+
+		if (supportsWAAPI) {
+			var anim = card.animate(
+				[
+					{ opacity: 0, transform: 'translate3d(0, 26px, 0) scale(0.985)' },
+					{ opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+				],
+				{
+					duration: 620,
+					delay: delayMs,
+					easing: EASE,
+					fill: 'both'
+				}
+			);
+			anim.onfinish = function () {
+				card.style.opacity = '';
+				card.style.transform = '';
+				anim.cancel();
+			};
+		} else {
+			card.style.opacity = '';
+		}
 	}
 
-	var EASE = [0.22, 1, 0.36, 1];
-	var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+	function bindHover(card) {
+		if (!canHover) {
+			return;
+		}
+		card.style.transition = card.style.transition
+			? card.style.transition + ', transform 280ms ' + EASE
+			: 'transform 280ms ' + EASE;
 
-	function animateIn(card, delay) {
-		motion.animate(
-			card,
-			{ opacity: [0, 1], y: [26, 0], scale: [0.985, 1] },
-			{ duration: 0.62, ease: EASE, delay: delay }
-		);
+		card.addEventListener('pointerenter', function () {
+			card.style.transform = 'translate3d(0, -6px, 0) scale(1.012)';
+		});
+
+		card.addEventListener('pointerleave', function () {
+			card.style.transform = '';
+		});
 	}
 
-	Array.prototype.forEach.call(document.querySelectorAll('[data-mwt-grid]'), function (grid) {
-		grid.classList.add('mwt-motion');
-
-		var cards = Array.prototype.slice.call(grid.querySelectorAll('.mwt-card'));
-
-		if (!cards.length) {
+	function init() {
+		var grids = Array.prototype.slice.call(document.querySelectorAll('[data-mwt-grid]'));
+		if (!grids.length) {
 			return;
 		}
 
-		cards.forEach(function (card, index) {
-			card.style.opacity = '0';
+		grids.forEach(function (grid) {
+			grid.classList.add('mwt-motion');
 
-			var stop = motion.inView(
-				card,
-				function () {
-					stop();
-					animateIn(card, Math.min(index, 8) * 0.045);
-				},
-				{ amount: 0.2 }
-			);
-
-			if (!canHover) {
+			var cards = Array.prototype.slice.call(grid.querySelectorAll('.mwt-card'));
+			if (!cards.length) {
 				return;
 			}
 
-			card.addEventListener('pointerenter', function () {
-				motion.animate(card, { y: -6, scale: 1.012 }, { type: 'spring', stiffness: 320, damping: 26 });
-			});
+			if (!('IntersectionObserver' in window) || !supportsWAAPI) {
+				cards.forEach(bindHover);
+				return;
+			}
 
-			card.addEventListener('pointerleave', function () {
-				motion.animate(card, { y: 0, scale: 1 }, { type: 'spring', stiffness: 320, damping: 30 });
+			var observer = new IntersectionObserver(
+				function (entries) {
+					var batchIndex = 0;
+					entries.forEach(function (entry) {
+						if (!entry.isIntersecting) {
+							return;
+						}
+						observer.unobserve(entry.target);
+						revealCard(entry.target, Math.min(batchIndex, 8) * 45);
+						batchIndex += 1;
+					});
+				},
+				{ threshold: 0.15 }
+			);
+
+			cards.forEach(function (card) {
+				card.style.opacity = '0';
+				observer.observe(card);
+				bindHover(card);
 			});
 		});
-	});
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', init);
+	} else {
+		init();
+	}
 }());

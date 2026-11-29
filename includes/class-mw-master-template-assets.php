@@ -52,6 +52,7 @@ class MW_Master_Template_Assets {
 	public function register_image_sizes(): void {
 		add_image_size('mwt_thumb_1200x900', 1200, 900, array('center', 'top'));
 		add_image_size('mwt_thumb_tall', 1200, 2500, array('center', 'top'));
+		add_image_size('mwt_thumb_card', 600, 1250, array('center', 'top'));
 	}
 
 	/**
@@ -101,16 +102,44 @@ class MW_Master_Template_Assets {
 	}
 
 	/**
+	 * Resolve asset path/URL preferring minified builds when fresh and SCRIPT_DEBUG is off.
+	 *
+	 * @param string $relative Relative path inside plugin (e.g. assets/css/templates.css).
+	 * @return array{url: string, version: string, exists: bool}
+	 */
+	public static function resolve_asset(string $relative): array {
+		$relative = ltrim($relative, '/');
+		$source   = MW_MASTER_PATH . $relative;
+		$chosen   = $relative;
+
+		if (!(defined('SCRIPT_DEBUG') && SCRIPT_DEBUG) && preg_match('/\.(css|js)$/', $relative, $m)) {
+			$min_rel  = (string) preg_replace('/\.' . $m[1] . '$/', '.min.' . $m[1], $relative);
+			$min_path = MW_MASTER_PATH . $min_rel;
+			if (is_file($min_path) && (!is_file($source) || filemtime($min_path) >= filemtime($source))) {
+				$chosen = $min_rel;
+			}
+		}
+
+		$full = MW_MASTER_PATH . $chosen;
+
+		return array(
+			'url'     => MW_MASTER_URL . $chosen,
+			'version' => is_file($full) ? (string) filemtime($full) : MW_MASTER_VERSION,
+			'exists'  => is_file($full),
+		);
+	}
+
+	/**
 	 * Enqueue the shared stylesheet.
 	 */
 	public function enqueue_styles(): void {
-		$path = MW_MASTER_PATH . 'assets/css/templates.css';
+		$asset = self::resolve_asset('assets/css/templates.css');
 
 		wp_enqueue_style(
 			'mw-master-templates',
-			MW_MASTER_URL . 'assets/css/templates.css',
+			$asset['url'],
 			array(),
-			is_file($path) ? (string) filemtime($path) : MW_MASTER_VERSION
+			$asset['version']
 		);
 	}
 
@@ -118,42 +147,39 @@ class MW_Master_Template_Assets {
 	 * Enqueue the archive filter/sort & scroll-preview script.
 	 */
 	public function enqueue_archive_script(): void {
-		$path = MW_MASTER_PATH . 'assets/js/templates.js';
+		$asset = self::resolve_asset('assets/js/templates.js');
 
 		wp_enqueue_script(
 			'mw-master-templates',
-			MW_MASTER_URL . 'assets/js/templates.js',
+			$asset['url'],
 			array(),
-			is_file($path) ? (string) filemtime($path) : MW_MASTER_VERSION,
-			true
+			$asset['version'],
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
 		);
 	}
 
 	/**
-	 * Enqueue the Motion library and the card animation script.
+	 * Enqueue the lightweight native card animation script (no 140 KB vendor bundle required).
 	 */
 	public function enqueue_motion(): void {
-		$vendor = MW_MASTER_PATH . 'assets/js/vendor/motion.min.js';
-		$script = MW_MASTER_PATH . 'assets/js/templates-motion.js';
+		$asset = self::resolve_asset('assets/js/templates-motion.js');
 
-		if (!is_file($vendor) || !is_file($script)) {
+		if (!$asset['exists']) {
 			return;
 		}
 
 		wp_enqueue_script(
-			'mw-master-motion',
-			MW_MASTER_URL . 'assets/js/vendor/motion.min.js',
-			array(),
-			(string) filemtime($vendor),
-			true
-		);
-
-		wp_enqueue_script(
 			'mw-master-templates-motion',
-			MW_MASTER_URL . 'assets/js/templates-motion.js',
-			array('mw-master-motion'),
-			(string) filemtime($script),
-			true
+			$asset['url'],
+			array(),
+			$asset['version'],
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
 		);
 	}
 

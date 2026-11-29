@@ -61,6 +61,7 @@ class MW_Master_Template_Showcase {
 				'class'       => '',
 				'show_more'   => '0',
 				'more_text'   => '',
+				'eager_first' => '0',
 			),
 			$atts,
 			'mw_master_templates'
@@ -122,9 +123,10 @@ class MW_Master_Template_Showcase {
 
 			<div class="mwt-grid mwt-grid--cols-<?php echo esc_attr((string) $columns); ?>" data-mwt-grid>
 				<?php
+				$eager_first = '1' === (string) $atts['eager_first'];
 				foreach ($posts as $index => $post) {
 					if ($post instanceof \WP_Post) {
-						$this->render_card($post, array('eager' => 0 === $index));
+						$this->render_card($post, array('eager' => $eager_first && 0 === $index));
 					}
 				}
 				?>
@@ -298,22 +300,27 @@ class MW_Master_Template_Showcase {
 		$attr = array(
 			'loading'  => $args['eager'] ? 'eager' : 'lazy',
 			'decoding' => 'async',
+			'sizes'    => '(max-width: 640px) 88vw, (max-width: 880px) 44vw, (max-width: 1180px) 30vw, 360px',
 		);
 
 		if ($args['eager']) {
 			$attr['fetchpriority'] = 'high';
 		}
 
+		// Cap srcset candidates to <= 768w for 360px grid cards so high-DPR screens
+		// pick 492x1024 (~62 KB) or 768x1600 instead of the 243 KB 1200x2500 full file.
+		$cap_srcset_width = static function (): int {
+			return 768;
+		};
+		add_filter('max_srcset_image_width', $cap_srcset_width, 99);
+
 		$screenshot = MW_Master_Template_Data::screenshot(
 			$post_id,
-			'full',
-			array_merge(
-				$attr,
-				array(
-					'sizes' => '(max-width: 640px) 92vw, (max-width: 880px) 46vw, (max-width: 1180px) 31vw, 360px',
-				)
-			)
+			'large',
+			$attr
 		);
+
+		remove_filter('max_srcset_image_width', $cap_srcset_width, 99);
 
 		$search_haystack = trim($decoded . ' ' . ($term instanceof \WP_Term ? $term->name : '') . ' ' . $tagline . ' ' . implode(' ', $tech));
 		?>

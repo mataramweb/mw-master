@@ -32,14 +32,7 @@
                 return;
             }
 
-            if (img.complete) {
-                updateScrollOffset(card);
-            } else {
-                img.addEventListener('load', function () {
-                    updateScrollOffset(card);
-                });
-            }
-
+            // Compute scroll offset lazily on user interaction (avoids forced reflow on initial page load).
             card.addEventListener('mouseenter', function () {
                 updateScrollOffset(card);
                 card.classList.add('is-scrolling');
@@ -60,9 +53,20 @@
             });
         });
 
+        var resizeRaf = 0;
         window.addEventListener('resize', function () {
-            cards.forEach(updateScrollOffset);
-        });
+            if (resizeRaf) {
+                return;
+            }
+            resizeRaf = window.requestAnimationFrame(function () {
+                resizeRaf = 0;
+                cards.forEach(function (card) {
+                    if (card.classList.contains('is-scrolling') || card.classList.contains('is-scroll-locked')) {
+                        updateScrollOffset(card);
+                    }
+                });
+            });
+        }, { passive: true });
     }
 
     function initGrid(grid) {
@@ -188,8 +192,6 @@
                 refresh();
             });
         }
-
-        refresh();
     }
 
     function init() {

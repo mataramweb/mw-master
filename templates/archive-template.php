@@ -12,6 +12,85 @@
 
 defined('ABSPATH') || exit;
 
+$mwt_archive_title = __('Template & Contoh Desain Website Bisnis', 'mw-master');
+$mwt_archive_desc  = __('Galeri template dan contoh desain website siap pakai untuk toko online, travel, sekolah, properti, kontraktor & bisnis Anda. Coba live demo sekarang.', 'mw-master');
+
+$mwt_queried_type = get_queried_object();
+if ($mwt_queried_type instanceof WP_Post_Type && 'template' === $mwt_queried_type->name) {
+	$mwt_queried_type->description = $mwt_archive_desc;
+}
+
+add_filter(
+	'document_title_parts',
+	static function (array $parts) use ($mwt_archive_title): array {
+		if (is_post_type_archive('template')) {
+			$parts['title'] = $mwt_archive_title;
+		}
+		return $parts;
+	},
+	20
+);
+
+$mwt_faqs = array(
+	array(
+		'q' => __('Apakah template dan contoh desain website di sini bisa disesuaikan dengan brand saya?', 'mw-master'),
+		'a' => __('Ya. Semua contoh desain di galeri ini dapat disesuaikan penuh mulai dari logo, palet warna, tipografi, foto produk, struktur menu, hingga fitur tambahan agar selaras dengan karakter bisnis Anda.', 'mw-master'),
+	),
+	array(
+		'q' => __('Apakah halaman ini menjual file tema atau termasuk jasa pembuatan website terima beres?', 'mw-master'),
+		'a' => __('Galeri ini adalah produk display referensi untuk layanan jasa pembuatan website terima beres Mataram Web — sudah termasuk setup domain, hosting, SSL, pengisian konten awal, dan pendampingan hingga website siap online.', 'mw-master'),
+	),
+	array(
+		'q' => __('Berapa lama waktu pengerjaan website setelah memilih contoh desain?', 'mw-master'),
+		'a' => __('Rata-rata pengerjaan memakan waktu 3 sampai 7 hari kerja setelah materi konten dan kebutuhan fitur disepakati. Proyek dengan fitur custom khusus akan diberikan jadwal pengerjaan yang transparan sejak awal.', 'mw-master'),
+	),
+	array(
+		'q' => __('Apakah semua contoh desain website sudah mobile-friendly dan ramah SEO Google?', 'mw-master'),
+		'a' => __('Ya. Setiap template dibangun dengan struktur heading yang rapi, kecepatan muat ringan di layar HP maupun desktop, dukungan schema SEO, serta integrasi WhatsApp untuk memudahkan konversi pelanggan.', 'mw-master'),
+	),
+	array(
+		'q' => __('Bagaimana jika jenis usaha saya belum tercantum di daftar kategori demo ini?', 'mw-master'),
+		'a' => __('Anda tetap bisa memilih layout yang paling mendekati alur bisnis Anda atau meminta desain custom penuh. Tim Mataram Web akan menyesuaikan struktur halaman dan fiturnya sesuai kebutuhan industri Anda.', 'mw-master'),
+	),
+);
+
+add_action(
+	'wp_head',
+	static function () use ($mwt_faqs): void {
+		if (!is_post_type_archive('template') || empty($mwt_faqs)) {
+			return;
+		}
+
+		$entities = array();
+		foreach ($mwt_faqs as $item) {
+			$entities[] = array(
+				'@type'          => 'Question',
+				'name'           => $item['q'],
+				'acceptedAnswer' => array(
+					'@type' => 'Answer',
+					'text'  => $item['a'],
+				),
+			);
+		}
+
+		$faq_schema = array(
+			'@context'   => 'https://schema.org',
+			'@type'      => 'FAQPage',
+			'mainEntity' => $entities,
+		);
+
+		$json = wp_json_encode(
+			$faq_schema,
+			JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+		);
+
+		if (false !== $json) {
+			echo '<script type="application/ld+json">' . $json . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON encoded with hex flags.
+		}
+	},
+	35
+);
+
 get_header();
 
 $showcase      = MW_Master_Template_Showcase::instance();
@@ -30,6 +109,37 @@ $portfolio_url = home_url('/portofolio/');
 $service_url   = (string) get_post_type_archive_link('service');
 $custom_url    = '' !== $service_url ? $service_url : $contact_url;
 $wa_label      = MW_Master_Template_Data::whatsapp_number() !== '' ? __('Konsultasi via WhatsApp', 'mw-master') : __('Hubungi Kami', 'mw-master');
+
+$niche_services = array();
+if (post_type_exists('service')) {
+	$all_services = get_posts(
+		array(
+			'post_type'           => 'service',
+			'post_status'         => 'publish',
+			'posts_per_page'      => 24,
+			'orderby'             => array(
+				'menu_order' => 'ASC',
+				'title'      => 'ASC',
+			),
+			'no_found_rows'       => true,
+			'ignore_sticky_posts' => true,
+		)
+	);
+
+	foreach ($all_services as $svc) {
+		if (!$svc instanceof WP_Post) {
+			continue;
+		}
+		$haystack = strtolower($svc->post_name . ' ' . $svc->post_title);
+		if (preg_match('/\b(web|website|landing|toko|travel|sekolah|properti|berita|dinas|mobil|ekspor|company)\b/i', $haystack)) {
+			$niche_services[] = $svc;
+		}
+	}
+
+	if (empty($niche_services)) {
+		$niche_services = array_slice($all_services, 0, 10);
+	}
+}
 ?>
 
 <main id="primary" class="mw-main mwt-archive">
@@ -39,23 +149,29 @@ $wa_label      = MW_Master_Template_Data::whatsapp_number() !== '' ? __('Konsult
 			<nav class="mwt-crumbs" aria-label="<?php esc_attr_e('Breadcrumb', 'mw-master'); ?>">
 				<a href="<?php echo esc_url(home_url('/')); ?>"><?php esc_html_e('Beranda', 'mw-master'); ?></a>
 				<span aria-hidden="true">/</span>
-				<span aria-current="page"><?php esc_html_e('Demo Website', 'mw-master'); ?></span>
+				<span aria-current="page"><?php esc_html_e('Template & Demo Website', 'mw-master'); ?></span>
 			</nav>
 
 			<div class="mwt-hero__grid">
 				<div class="mwt-hero__copy">
-					<span class="mwt-kicker mwt-kicker--hero"><?php esc_html_e('Galeri Demo & Produk Display', 'mw-master'); ?></span>
+					<span class="mwt-kicker mwt-kicker--hero"><?php esc_html_e('Galeri Template & Produk Display', 'mw-master'); ?></span>
 					<h1 class="mwt-hero__title">
 						<?php
 						printf(
 							/* translators: %s: highlighted phrase. */
-							esc_html__('Contoh desain website siap pakai untuk %s', 'mw-master'),
+							esc_html__('Template & contoh desain website siap pakai untuk %s', 'mw-master'),
 							'<span class="mwt-accent">' . esc_html__('bisnis Anda.', 'mw-master') . '</span>'
 						);
 						?>
 					</h1>
 					<p class="mwt-hero__desc">
-						<?php esc_html_e('Selain halaman portofolio klien, galeri ini menampilkan berbagai contoh tampilan website yang bisa Anda coba langsung demonya sebagai referensi sebelum kami bangunkan website bisnis Anda.', 'mw-master'); ?>
+						<?php
+						printf(
+							/* translators: %s: link to main web development service page. */
+							esc_html__('Selain halaman portofolio klien, galeri ini menampilkan berbagai template dan contoh desain website yang bisa Anda coba langsung demonya sebagai referensi layanan %s kami.', 'mw-master'),
+							'<a href="' . esc_url(home_url('/')) . '" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">' . esc_html__('jasa pembuatan website', 'mw-master') . '</a>'
+						);
+						?>
 					</p>
 
 					<ul class="mwt-hero__points">
@@ -89,7 +205,7 @@ $wa_label      = MW_Master_Template_Data::whatsapp_number() !== '' ? __('Konsult
 					<div class="mwt-stats">
 						<div class="mwt-stat">
 							<strong><?php echo esc_html(number_format_i18n($total)); ?></strong>
-							<span><?php esc_html_e('contoh website aktif', 'mw-master'); ?></span>
+							<span><?php esc_html_e('template website aktif', 'mw-master'); ?></span>
 						</div>
 						<div class="mwt-stat">
 							<strong><?php echo esc_html(number_format_i18n($category_qty)); ?></strong>
@@ -116,8 +232,8 @@ $wa_label      = MW_Master_Template_Data::whatsapp_number() !== '' ? __('Konsult
 			<?php if (!empty($posts)) : ?>
 				<header class="mwt-section-head mwt-section-head--split">
 					<div>
-						<span class="mwt-kicker"><?php esc_html_e('Galeri Demo', 'mw-master'); ?></span>
-						<h2 class="mwt-section-title"><?php esc_html_e('Pilih contoh website sesuai bidang usaha Anda', 'mw-master'); ?></h2>
+						<span class="mwt-kicker"><?php esc_html_e('Galeri Template & Demo', 'mw-master'); ?></span>
+						<h2 class="mwt-section-title"><?php esc_html_e('Pilih template dan contoh website sesuai bidang usaha Anda', 'mw-master'); ?></h2>
 						<p class="mwt-section-desc">
 							<?php esc_html_e('Semua contoh sudah diuji di layar HP maupun desktop. Gunakan filter kategori atau pencarian, lalu klik “Live Demo” untuk mencoba pengalaman aslinya.', 'mw-master'); ?>
 						</p>
@@ -250,6 +366,53 @@ $wa_label      = MW_Master_Template_Data::whatsapp_number() !== '' ? __('Konsult
 						</div>
 					</li>
 				</ol>
+			</div>
+		</div>
+	</section>
+
+	<?php if (!empty($niche_services)) : ?>
+		<section class="mwt-included">
+			<div class="mw-container">
+				<header class="mwt-section-head mwt-section-head--center">
+					<span class="mwt-kicker"><?php esc_html_e('Layanan per Bidang Usaha', 'mw-master'); ?></span>
+					<h2 class="mwt-section-title"><?php esc_html_e('Jelajahi paket jasa pembuatan website sesuai industri Anda', 'mw-master'); ?></h2>
+					<p class="mwt-section-desc"><?php esc_html_e('Butuh rincian fitur, harga, dan ruang lingkup pengerjaan? Lihat halaman layanan spesifik berikut sesuai jenis website yang ingin Anda bangun.', 'mw-master'); ?></p>
+				</header>
+
+				<nav aria-label="<?php esc_attr_e('Layanan pembuatan website per industri', 'mw-master'); ?>" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px;">
+					<a class="mwt-btn mwt-btn--ghost" href="<?php echo esc_url(home_url('/')); ?>">
+						<?php esc_html_e('Jasa Pembuatan Website', 'mw-master'); ?>
+					</a>
+					<?php foreach ($niche_services as $svc) : ?>
+						<a class="mwt-btn mwt-btn--ghost" href="<?php echo esc_url((string) get_permalink($svc)); ?>">
+							<?php echo esc_html(get_the_title($svc)); ?>
+						</a>
+					<?php endforeach; ?>
+				</nav>
+			</div>
+		</section>
+	<?php endif; ?>
+
+	<section class="mwt-included">
+		<div class="mw-container">
+			<header class="mwt-section-head mwt-section-head--center">
+				<span class="mwt-kicker"><?php esc_html_e('Pertanyaan Umum', 'mw-master'); ?></span>
+				<h2 class="mwt-section-title"><?php esc_html_e('FAQ seputar template & contoh desain website', 'mw-master'); ?></h2>
+				<p class="mwt-section-desc"><?php esc_html_e('Jawaban singkat mengenai penyesuaian desain, estimasi pengerjaan, dan alur pemesanan website di Mataram Web.', 'mw-master'); ?></p>
+			</header>
+
+			<div class="mwt-faq" style="max-width:860px;margin:24px auto 0;padding-top:0;border-top:0;">
+				<div class="mwt-faq__list">
+					<?php foreach ($mwt_faqs as $faq_index => $faq) : ?>
+						<details class="mwt-faq__item"<?php echo 0 === $faq_index ? ' open' : ''; ?>>
+							<summary>
+								<span><?php echo esc_html($faq['q']); ?></span>
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+							</summary>
+							<p><?php echo esc_html($faq['a']); ?></p>
+						</details>
+					<?php endforeach; ?>
+				</div>
 			</div>
 		</div>
 	</section>

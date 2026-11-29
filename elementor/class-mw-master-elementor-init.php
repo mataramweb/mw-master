@@ -89,69 +89,48 @@ class MW_Master_Elementor_Init {
 	 * Register stylesheets for Elementor style dependencies.
 	 */
 	public function register_styles() {
+		$listing   = MW_Master_Template_Assets::resolve_asset( 'assets/css/listing.css' );
+		$templates = MW_Master_Template_Assets::resolve_asset( 'assets/css/templates.css' );
+
 		wp_register_style(
 			'mw-master-listing',
-			MW_MASTER_URL . 'assets/css/listing.css',
+			$listing['url'],
 			array(),
-			MW_MASTER_VERSION
+			$listing['version']
 		);
-
-		$templates_path = MW_MASTER_PATH . 'assets/css/templates.css';
 
 		wp_register_style(
 			'mw-master-templates',
-			MW_MASTER_URL . 'assets/css/templates.css',
+			$templates['url'],
 			array(),
-			is_file( $templates_path ) ? (string) filemtime( $templates_path ) : MW_MASTER_VERSION
+			$templates['version']
 		);
 
-		$about_hero_path = MW_MASTER_PATH . 'assets/css/about-hero.css';
+		$about_hero = MW_Master_Template_Assets::resolve_asset( 'assets/css/about-hero.css' );
 
 		wp_register_style(
 			'mw-master-about-hero',
-			MW_MASTER_URL . 'assets/css/about-hero.css',
+			$about_hero['url'],
 			array(),
-			is_file( $about_hero_path ) ? (string) filemtime( $about_hero_path ) : MW_MASTER_VERSION
+			$about_hero['version']
 		);
 	}
 
 	/**
-	 * Register scripts for Elementor script dependencies.
+	 * Register scripts for Elementor script dependencies (zero external CDN GSAP bundle).
 	 */
 	public function register_scripts() {
-		$gsap_handle = 'mwe-gsap';
-		$st_handle   = 'mwe-gsap-scrolltrigger';
-
-		if ( ! wp_script_is( $gsap_handle, 'registered' ) ) {
-			$gsap_handle = 'mw-master-gsap';
-			wp_register_script(
-				$gsap_handle,
-				'https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js',
-				array(),
-				'3.13.0',
-				true
-			);
-		}
-
-		if ( ! wp_script_is( $st_handle, 'registered' ) ) {
-			$st_handle = 'mw-master-gsap-scrolltrigger';
-			wp_register_script(
-				$st_handle,
-				'https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js',
-				array( $gsap_handle ),
-				'3.13.0',
-				true
-			);
-		}
-
-		$about_hero_js = MW_MASTER_PATH . 'assets/js/about-hero.js';
+		$about_hero_js = MW_Master_Template_Assets::resolve_asset( 'assets/js/about-hero.js' );
 
 		wp_register_script(
 			'mw-master-about-hero',
-			MW_MASTER_URL . 'assets/js/about-hero.js',
-			array( $gsap_handle, $st_handle ),
-			is_file( $about_hero_js ) ? (string) filemtime( $about_hero_js ) : MW_MASTER_VERSION,
-			true
+			$about_hero_js['url'],
+			array(),
+			$about_hero_js['version'],
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
 		);
 	}
 
@@ -159,29 +138,29 @@ class MW_Master_Elementor_Init {
 	 * Load widget styles inside the Elementor editor preview.
 	 */
 	public function enqueue_preview_styles() {
+		$listing    = MW_Master_Template_Assets::resolve_asset( 'assets/css/listing.css' );
+		$templates  = MW_Master_Template_Assets::resolve_asset( 'assets/css/templates.css' );
+		$about_hero = MW_Master_Template_Assets::resolve_asset( 'assets/css/about-hero.css' );
+
 		wp_enqueue_style(
 			'mw-master-listing',
-			MW_MASTER_URL . 'assets/css/listing.css',
+			$listing['url'],
 			array(),
-			MW_MASTER_VERSION
+			$listing['version']
 		);
-
-		$templates_path = MW_MASTER_PATH . 'assets/css/templates.css';
 
 		wp_enqueue_style(
 			'mw-master-templates',
-			MW_MASTER_URL . 'assets/css/templates.css',
+			$templates['url'],
 			array(),
-			is_file( $templates_path ) ? (string) filemtime( $templates_path ) : MW_MASTER_VERSION
+			$templates['version']
 		);
-
-		$about_hero_path = MW_MASTER_PATH . 'assets/css/about-hero.css';
 
 		wp_enqueue_style(
 			'mw-master-about-hero',
-			MW_MASTER_URL . 'assets/css/about-hero.css',
+			$about_hero['url'],
 			array(),
-			is_file( $about_hero_path ) ? (string) filemtime( $about_hero_path ) : MW_MASTER_VERSION
+			$about_hero['version']
 		);
 	}
 
