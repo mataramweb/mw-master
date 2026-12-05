@@ -278,7 +278,7 @@ class MW_Master_Domain_Checker {
 			);
 		}
 
-		$cache_key = 'mwm_dc_res_v2_' . md5( $domain );
+		$cache_key = 'mwm_dc_res_v3_' . md5( $domain );
 		$cached    = get_transient( $cache_key );
 		if ( is_array( $cached ) ) {
 			return array(
@@ -464,7 +464,8 @@ class MW_Master_Domain_Checker {
 					continue;
 				}
 				$action = strtolower( (string) $ev['eventAction'] );
-				$date   = substr( (string) $ev['eventDate'], 0, 10 );
+				$iso    = substr( (string) $ev['eventDate'], 0, 10 );
+				$date   = (string) preg_replace( '/^(\d{4})-(\d{2})-(\d{2})$/', '$3/$2/$1', $iso );
 				if ( 'registration' === $action && '' === $whois['registered'] ) {
 					$whois['registered'] = $date;
 				} elseif ( 'expiration' === $action && '' === $whois['expires'] ) {
