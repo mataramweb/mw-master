@@ -57,6 +57,7 @@ class MW_Master_Template_Showcase {
 				'featured'    => '0',
 				'show_filter' => '0',
 				'heading'     => '',
+				'title_tag'   => 'h2',
 				'intro'       => '',
 				'class'       => '',
 				'show_more'   => '0',
@@ -80,8 +81,12 @@ class MW_Master_Template_Showcase {
 			return '';
 		}
 
-		$columns = max(2, min(4, (int) $atts['columns']));
-		$heading = sanitize_text_field((string) $atts['heading']);
+		$columns   = max(2, min(4, (int) $atts['columns']));
+		$heading   = sanitize_text_field((string) $atts['heading']);
+		$title_tag = strtolower(sanitize_key((string) $atts['title_tag']));
+		if (!in_array($title_tag, array('h1', 'h2', 'h3', 'h4', 'p', 'div'), true)) {
+			$title_tag = 'h2';
+		}
 		$intro   = sanitize_text_field((string) $atts['intro']);
 		$class   = sanitize_html_class((string) $atts['class']);
 		$filter  = '1' === (string) $atts['show_filter'] && -1 === $limit;
@@ -109,7 +114,7 @@ class MW_Master_Template_Showcase {
 				<header class="mwt-section-head">
 					<?php if ('' !== $heading) : ?>
 						<span class="mwt-kicker"><?php esc_html_e('Template Pilihan', 'mw-master'); ?></span>
-						<h2 class="mwt-section-title"><?php echo esc_html($heading); ?></h2>
+						<<?php echo tag_escape($title_tag); ?> class="mwt-section-title"><?php echo esc_html($heading); ?></<?php echo tag_escape($title_tag); ?>>
 					<?php endif; ?>
 					<?php if ('' !== $intro) : ?>
 						<p class="mwt-section-desc"><?php echo esc_html($intro); ?></p>

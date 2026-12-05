@@ -124,10 +124,10 @@
 	gap: 10px;
 	color: #93bdff;
 	font-size: 0.72rem;
-	font-weight: 800;
-	letter-spacing: 0.16em;
+	font-weight: 600;
+	letter-spacing: 0.01em;
 	line-height: 1.4;
-	text-transform: uppercase;
+	text-transform: none;
 }
 
 .mwm-svc-kicker::before {
@@ -143,7 +143,7 @@
 	margin: 16px 0 0;
 	color: #f8fafc;
 	font-size: clamp(2.35rem, 4.6vw, 3.9rem);
-	font-weight: 800;
+	font-weight: 600;
 	letter-spacing: -0.035em;
 	line-height: 1.06;
 }
@@ -264,9 +264,9 @@
 	display: block;
 	color: #93bdff;
 	font-size: 0.7rem;
-	font-weight: 800;
-	letter-spacing: 0.15em;
-	text-transform: uppercase;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	text-transform: none;
 }
 
 .mwm-svc-hero__stats {
@@ -283,7 +283,7 @@
 	display: block;
 	color: #ffffff;
 	font-size: clamp(1.85rem, 2.6vw, 2.35rem);
-	font-weight: 800;
+	font-weight: 600;
 	letter-spacing: -0.03em;
 	line-height: 1.05;
 }
@@ -369,7 +369,7 @@
 
 .mwm-svc-hero__cat-count {
 	padding: 3px 9px;
-	border-radius: 999px;
+	border-radius: var(--mwm-radius-ctrl, 10px);
 	background: rgba(255, 255, 255, 0.12);
 	color: #dbeafe;
 	font-size: 0.75rem;
@@ -434,7 +434,7 @@ body.mw-header-is-sticky.admin-bar .mwm-svc-toolbar-wrap {
 	gap: 8px;
 	padding: 9px 16px;
 	border: 1px solid var(--mwm-svc-border);
-	border-radius: 999px;
+	border-radius: var(--mwm-radius-ctrl, 10px);
 	background: var(--mwm-svc-surface);
 	color: var(--mwm-svc-text);
 	font-family: inherit;
@@ -465,11 +465,11 @@ body.mw-header-is-sticky.admin-bar .mwm-svc-toolbar-wrap {
 	min-width: 22px;
 	height: 20px;
 	padding: 0 6px;
-	border-radius: 999px;
+	border-radius: var(--mwm-radius-ctrl, 10px);
 	background: #edf2f9;
 	color: var(--mwm-svc-muted);
 	font-size: 0.72rem;
-	font-weight: 800;
+	font-weight: 600;
 }
 
 .mwm-svc-tab[aria-pressed="true"] .mwm-svc-tab__count {
@@ -613,9 +613,9 @@ body.mw-header-is-sticky.admin-bar .mwm-svc-group {
 	display: inline-block;
 	color: var(--mwm-svc-accent);
 	font-size: 0.7rem;
-	font-weight: 800;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	text-transform: none;
 	line-height: 1.3;
 }
 
@@ -623,7 +623,7 @@ body.mw-header-is-sticky.admin-bar .mwm-svc-group {
 	margin: 4px 0 0;
 	color: var(--mwm-svc-ink);
 	font-size: clamp(1.5rem, 2.4vw, 2rem);
-	font-weight: 800;
+	font-weight: 600;
 	letter-spacing: -0.025em;
 	line-height: 1.2;
 }
@@ -641,7 +641,7 @@ body.mw-header-is-sticky.admin-bar .mwm-svc-group {
 	gap: 6px;
 	padding: 8px 14px;
 	border: 1px solid var(--mwm-svc-border);
-	border-radius: 999px;
+	border-radius: var(--mwm-radius-ctrl, 10px);
 	background: var(--mwm-svc-surface);
 	color: var(--mwm-svc-ink);
 	font-size: 0.8125rem;
@@ -652,7 +652,7 @@ body.mw-header-is-sticky.admin-bar .mwm-svc-group {
 
 .mwm-svc-group__badge strong {
 	color: var(--mwm-svc-accent);
-	font-weight: 800;
+	font-weight: 600;
 }
 
 /* --------------------------------------------------
@@ -681,7 +681,7 @@ body.mw-header-is-sticky.admin-bar .mwm-svc-group {
 }
 
 .mwm-svc-card:hover {
-	transform: translateY(-5px);
+	transform: translateY(-3px);
 	border-color: rgba(13, 92, 232, 0.38);
 	box-shadow: 0 24px 44px -24px rgba(13, 92, 232, 0.32);
 }
@@ -737,13 +737,13 @@ body.mw-header-is-sticky.admin-bar .mwm-svc-group {
 	align-items: center;
 	padding: 4px 11px;
 	border: 1px solid rgba(255, 255, 255, 0.2);
-	border-radius: 999px;
+	border-radius: var(--mwm-radius-ctrl, 10px);
 	background: rgba(7, 26, 63, 0.76);
 	color: #f8fafc;
 	font-size: 0.6875rem;
 	font-weight: 700;
 	letter-spacing: 0.06em;
-	text-transform: uppercase;
+	text-transform: none;
 	line-height: 1.4;
 	backdrop-filter: blur(6px);
 }
@@ -760,7 +760,7 @@ body.mw-header-is-sticky.admin-bar .mwm-svc-group {
 	margin: 0;
 	color: var(--mwm-svc-ink);
 	font-size: 1.1rem;
-	font-weight: 800;
+	font-weight: 600;
 	letter-spacing: -0.015em;
 	line-height: 1.35;
 }
@@ -806,15 +806,15 @@ body.mw-header-is-sticky.admin-bar .mwm-svc-group {
 	color: #94a3b8;
 	font-size: 0.65rem;
 	font-weight: 700;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	letter-spacing: 0.01em;
+	text-transform: none;
 	line-height: 1.2;
 }
 
 .mwm-svc-card__price-val {
 	color: var(--mwm-svc-ink);
 	font-size: 0.9375rem;
-	font-weight: 800;
+	font-weight: 600;
 	line-height: 1.3;
 	white-space: nowrap;
 	overflow: hidden;
@@ -871,7 +871,7 @@ body.mw-header-is-sticky.admin-bar .mwm-svc-group {
 	margin: 0;
 	color: var(--mwm-svc-ink);
 	font-size: 1.15rem;
-	font-weight: 800;
+	font-weight: 600;
 }
 
 .mwm-svc-empty__desc {

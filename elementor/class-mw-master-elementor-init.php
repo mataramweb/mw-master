@@ -67,9 +67,15 @@ class MW_Master_Elementor_Init {
 	 */
 	public function register_widgets( $widgets_manager ) {
 		$widgets = array(
-			MW_MASTER_PATH . 'elementor/widgets/class-mw-master-listing-grid-widget.php'  => 'MW_Master_Listing_Grid_Widget',
-			MW_MASTER_PATH . 'elementor/widgets/class-mw-master-template-grid-widget.php' => 'MW_Master_Template_Grid_Widget',
-			MW_MASTER_PATH . 'elementor/widgets/class-mw-master-about-hero-widget.php'    => 'MW_Master_About_Hero_Widget',
+			MW_MASTER_PATH . 'elementor/widgets/class-mw-master-listing-grid-widget.php'     => 'MW_Master_Listing_Grid_Widget',
+			MW_MASTER_PATH . 'elementor/widgets/class-mw-master-template-grid-widget.php'    => 'MW_Master_Template_Grid_Widget',
+			MW_MASTER_PATH . 'elementor/widgets/class-mw-master-about-hero-widget.php'       => 'MW_Master_About_Hero_Widget',
+			MW_MASTER_PATH . 'elementor/widgets/class-mw-master-studio-hero-widget.php'      => 'MW_Master_Studio_Hero_Widget',
+			MW_MASTER_PATH . 'elementor/widgets/class-mw-master-editorial-ledger-widget.php' => 'MW_Master_Editorial_Ledger_Widget',
+			MW_MASTER_PATH . 'elementor/widgets/class-mw-master-studio-pricing-widget.php'   => 'MW_Master_Studio_Pricing_Widget',
+			MW_MASTER_PATH . 'elementor/widgets/class-mw-master-studio-faq-cta-widget.php'   => 'MW_Master_Studio_Faq_Cta_Widget',
+			MW_MASTER_PATH . 'elementor/widgets/class-mw-master-domain-checker-widget.php'   => 'MW_Master_Domain_Checker_Widget',
+			MW_MASTER_PATH . 'elementor/widgets/class-mw-master-pricing-table-widget.php'    => 'MW_Master_Pricing_Table_Widget',
 		);
 
 		foreach ( $widgets as $path => $class ) {
@@ -114,6 +120,15 @@ class MW_Master_Elementor_Init {
 			array(),
 			$about_hero['version']
 		);
+
+		$unslop_widgets = MW_Master_Template_Assets::resolve_asset( 'assets/css/unslop-widgets.css' );
+
+		wp_register_style(
+			'mw-master-unslop-widgets',
+			$unslop_widgets['url'],
+			array(),
+			$unslop_widgets['version']
+		);
 	}
 
 	/**
@@ -132,6 +147,8 @@ class MW_Master_Elementor_Init {
 				'strategy'  => 'defer',
 			)
 		);
+
+		MW_Master_Domain_Checker::instance()->register_assets();
 	}
 
 	/**
@@ -161,6 +178,15 @@ class MW_Master_Elementor_Init {
 			$about_hero['url'],
 			array(),
 			$about_hero['version']
+		);
+
+		$unslop_widgets = MW_Master_Template_Assets::resolve_asset( 'assets/css/unslop-widgets.css' );
+
+		wp_enqueue_style(
+			'mw-master-unslop-widgets',
+			$unslop_widgets['url'],
+			array(),
+			$unslop_widgets['version']
 		);
 	}
 

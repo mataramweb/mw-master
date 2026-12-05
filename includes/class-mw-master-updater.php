@@ -128,11 +128,12 @@ class MW_Master_Updater {
 			$headers['Authorization'] = 'Bearer ' . $token;
 		}
 
-		$response = wp_remote_get(
+		$response = wp_safe_remote_get(
 			$url,
 			array(
-				'timeout' => 15,
-				'headers' => $headers,
+				'timeout'   => 15,
+				'sslverify' => true,
+				'headers'   => $headers,
 			)
 		);
 

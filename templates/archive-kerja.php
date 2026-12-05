@@ -87,6 +87,9 @@ foreach ( (array) $GLOBALS['wp_query']->posts as $post ) {
 	$facts = array();
 	foreach ( $data['facts'] as $fact ) {
 		if ( in_array( $fact['key'], array( 'engine', 'template', 'plugin' ), true ) ) {
+			if ( 0 === strcasecmp( trim( (string) $fact['value'] ), 'wordpress' ) ) {
+				$fact['value'] = 'WordPress';
+			}
 			$facts[] = $fact;
 		}
 	}
@@ -213,7 +216,7 @@ $render_browser = static function ( array $project, $is_lead ) {
 							<?php
 							printf(
 								/* translators: %s: highlighted word. */
-								esc_html__( 'Portofolio website yang %s untuk bisnis Anda.', 'mw-master' ),
+								esc_html__( 'Portofolio website yang %s untuk bisnis Anda', 'mw-master' ),
 								'<span class="mwm-work-hero__accent">' . esc_html__( 'bekerja', 'mw-master' ) . '</span>'
 							);
 							?>
@@ -388,11 +391,26 @@ $render_browser = static function ( array $project, $is_lead ) {
 										<?php endif; ?>
 									</dl>
 								<?php elseif ( ! empty( $project['facts'] ) ) : ?>
-									<div class="mwm-work__tags" aria-label="<?php esc_attr_e( 'Teknologi yang dipakai', 'mw-master' ); ?>">
-										<?php foreach ( $project['facts'] as $fact ) : ?>
-											<span class="mwm-work__tag"><?php echo esc_html( $fact['value'] ); ?></span>
-										<?php endforeach; ?>
-									</div>
+									<?php
+									$unique_tags = array();
+									foreach ( $project['facts'] as $fact ) {
+										$val = trim( (string) $fact['value'] );
+										if ( '' === $val ) {
+											continue;
+										}
+										$key_norm = strtolower( $val );
+										if ( ! isset( $unique_tags[ $key_norm ] ) ) {
+											$unique_tags[ $key_norm ] = $val;
+										}
+									}
+									?>
+									<?php if ( ! empty( $unique_tags ) ) : ?>
+										<div class="mwm-work__tags" aria-label="<?php esc_attr_e( 'Teknologi yang dipakai', 'mw-master' ); ?>">
+											<?php foreach ( $unique_tags as $tag_val ) : ?>
+												<span class="mwm-work__tag"><?php echo esc_html( $tag_val ); ?></span>
+											<?php endforeach; ?>
+										</div>
+									<?php endif; ?>
 								<?php endif; ?>
 
 								<div class="mwm-work__actions">
@@ -464,7 +482,7 @@ $render_browser = static function ( array $project, $is_lead ) {
 		<div class="mw-container">
 			<div class="mwm-process-head">
 				<span class="mwm-work-kicker mwm-work-kicker--dark"><?php esc_html_e( 'Cara Kami Bekerja', 'mw-master' ); ?></span>
-				<h2 id="mwm-process-title" class="mwm-works-title"><?php esc_html_e( 'Dari ide menjadi website yang siap tumbuh.', 'mw-master' ); ?></h2>
+				<h2 id="mwm-process-title" class="mwm-works-title"><?php esc_html_e( 'Dari ide menjadi website yang siap tumbuh', 'mw-master' ); ?></h2>
 				<p class="mwm-works-desc">
 					<?php esc_html_e( 'Alur kerja yang jelas dan transparan, agar setiap tahap terasa mudah dipahami — tanpa drama, tanpa kejutan.', 'mw-master' ); ?>
 				</p>

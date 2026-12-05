@@ -88,6 +88,8 @@
 			return;
 		}
 
+		var initialTotal = countNode ? countNode.textContent.trim() : '';
+
 		var state = {
 			category: 'all',
 			query: searchInput ? searchInput.value.trim().toLowerCase() : ''
@@ -121,8 +123,10 @@
 				}
 			} );
 
+			var isFiltered = 'all' !== state.category || '' !== state.query;
+
 			if ( countNode ) {
-				countNode.textContent = numberFormat.format( visible );
+				countNode.textContent = ( ! isFiltered && '' !== initialTotal ) ? initialTotal : numberFormat.format( visible );
 			}
 
 			if ( emptyNode ) {
@@ -132,7 +136,6 @@
 
 			// When local category filter or query is active, hide static pagination
 			if ( paginationNode ) {
-				var isFiltered = 'all' !== state.category || '' !== state.query;
 				paginationNode.style.display = isFiltered ? 'none' : '';
 			}
 		}

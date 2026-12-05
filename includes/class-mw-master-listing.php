@@ -75,7 +75,8 @@ class MW_Master_Listing {
 			'show_excerpt'  => '1',
 			'show_meta'     => '1',
 			'show_cta'      => '1',
-			'image_size'    => 'medium_large',
+			'title_tag'     => 'h3',
+			'image_size'    => 'full',
 			'class'         => '',
 		);
 	}
@@ -170,6 +171,11 @@ class MW_Master_Listing {
 		$class_string = is_array( $args['class'] ) ? implode( ' ', $args['class'] ) : (string) $args['class'];
 		$classes      = array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', trim( $class_string ) ) ) );
 
+		$title_tag = strtolower( sanitize_key( (string) ( isset( $args['title_tag'] ) ? $args['title_tag'] : 'h3' ) ) );
+		if ( ! in_array( $title_tag, array( 'h2', 'h3', 'h4', 'p', 'div' ), true ) ) {
+			$title_tag = 'h3';
+		}
+
 		$image_size = sanitize_key( (string) $args['image_size'] );
 
 		$ids_string  = is_array( $args['ids'] ) ? implode( ',', $args['ids'] ) : (string) $args['ids'];
@@ -191,7 +197,8 @@ class MW_Master_Listing {
 			'show_excerpt'  => wp_validate_boolean( $args['show_excerpt'] ),
 			'show_meta'     => wp_validate_boolean( $args['show_meta'] ),
 			'show_cta'      => wp_validate_boolean( $args['show_cta'] ),
-			'image_size'    => '' !== $image_size ? $image_size : 'medium_large',
+			'title_tag'     => $title_tag,
+			'image_size'    => '' !== $image_size ? $image_size : 'full',
 			'classes'       => $classes,
 		);
 	}
@@ -274,9 +281,9 @@ class MW_Master_Listing {
 			</a>
 			<div class="mwm-listing__body">
 				<?php echo $term_badge; ?>
-				<h3 class="mwm-listing__title">
+				<<?php echo tag_escape( $args['title_tag'] ); ?> class="mwm-listing__title">
 					<a href="<?php echo esc_url( $permalink ); ?>"><?php echo esc_html( $title ); ?></a>
-				</h3>
+				</<?php echo tag_escape( $args['title_tag'] ); ?>>
 				<?php echo $excerpt_html; ?>
 				<?php echo $meta_html; ?>
 				<?php echo $cta_html; ?>

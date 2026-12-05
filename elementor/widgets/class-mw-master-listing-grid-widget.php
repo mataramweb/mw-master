@@ -81,6 +81,24 @@ class MW_Master_Listing_Grid_Widget extends Widget_Base {
 	}
 
 	/**
+	 * Opt into Elementor optimized markup.
+	 *
+	 * @return bool
+	 */
+	public function has_widget_inner_wrapper(): bool {
+		return false;
+	}
+
+	/**
+	 * Dynamic CPT query widget.
+	 *
+	 * @return bool
+	 */
+	protected function is_dynamic_content(): bool {
+		return true;
+	}
+
+	/**
 	 * Register widget controls.
 	 */
 	protected function register_controls() {
@@ -208,11 +226,27 @@ class MW_Master_Listing_Grid_Widget extends Widget_Base {
 		);
 
 		$this->add_control(
+			'title_tag',
+			array(
+				'label'   => __( 'Tag Heading Item', 'mw-master' ),
+				'type'    => Controls_Manager::SELECT,
+				'default' => 'h3',
+				'options' => array(
+					'h2'  => 'H2',
+					'h3'  => 'H3',
+					'h4'  => 'H4',
+					'p'   => 'p',
+					'div' => 'div',
+				),
+			)
+		);
+
+		$this->add_control(
 			'image_size',
 			array(
 				'label'   => __( 'Ukuran Gambar', 'mw-master' ),
 				'type'    => Controls_Manager::SELECT,
-				'default' => 'medium_large',
+				'default' => 'full',
 				'options' => $this->get_image_size_options(),
 			)
 		);
@@ -306,7 +340,8 @@ class MW_Master_Listing_Grid_Widget extends Widget_Base {
 				'show_excerpt'  => isset( $settings['show_excerpt'] ) && 'yes' === $settings['show_excerpt'],
 				'show_meta'     => isset( $settings['show_meta'] ) && 'yes' === $settings['show_meta'],
 				'show_cta'      => isset( $settings['show_cta'] ) && 'yes' === $settings['show_cta'],
-				'image_size'    => isset( $settings['image_size'] ) ? $settings['image_size'] : 'medium_large',
+				'title_tag'     => isset( $settings['title_tag'] ) ? $settings['title_tag'] : 'h3',
+				'image_size'    => isset( $settings['image_size'] ) ? $settings['image_size'] : 'full',
 			)
 		);
 	}

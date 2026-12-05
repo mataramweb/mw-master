@@ -91,6 +91,24 @@ class MW_Master_About_Hero_Widget extends Widget_Base {
 	}
 
 	/**
+	 * Opt into Elementor optimized markup (no redundant inner wrapper).
+	 *
+	 * @return bool
+	 */
+	public function has_widget_inner_wrapper(): bool {
+		return false;
+	}
+
+	/**
+	 * Static content widget — safe for Elementor output caching.
+	 *
+	 * @return bool
+	 */
+	protected function is_dynamic_content(): bool {
+		return false;
+	}
+
+	/**
 	 * Register widget controls.
 	 */
 	protected function register_controls() {

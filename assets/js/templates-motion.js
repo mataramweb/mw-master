@@ -1,6 +1,7 @@
 /**
- * Lightweight entrance & tactile hover motion for MW Template Grid cards.
- * Uses native IntersectionObserver + Web Animations API (zero external 140 KB bundle).
+ * Zero-library Hybrid Editorial Motion for MW Template Grid cards.
+ * Uses IntersectionObserver + Web Animations API (12px rise, 380ms, cubic-bezier(0.22, 1, 0.36, 1)).
+ * Hover lift (-3px) and image zoom (1.035) are handled purely in CSS.
  */
 (function () {
 	'use strict';
@@ -10,7 +11,6 @@
 	}
 
 	var EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-	var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 	var supportsWAAPI = typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
 
 	function revealCard(card, delayMs) {
@@ -22,11 +22,11 @@
 		if (supportsWAAPI) {
 			var anim = card.animate(
 				[
-					{ opacity: 0, transform: 'translate3d(0, 26px, 0) scale(0.985)' },
-					{ opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+					{ opacity: 0, transform: 'translate3d(0, 12px, 0)' },
+					{ opacity: 1, transform: 'translate3d(0, 0, 0)' }
 				],
 				{
-					duration: 620,
+					duration: 380,
 					delay: delayMs,
 					easing: EASE,
 					fill: 'both'
@@ -42,23 +42,6 @@
 		}
 	}
 
-	function bindHover(card) {
-		if (!canHover) {
-			return;
-		}
-		card.style.transition = card.style.transition
-			? card.style.transition + ', transform 280ms ' + EASE
-			: 'transform 280ms ' + EASE;
-
-		card.addEventListener('pointerenter', function () {
-			card.style.transform = 'translate3d(0, -6px, 0) scale(1.012)';
-		});
-
-		card.addEventListener('pointerleave', function () {
-			card.style.transform = '';
-		});
-	}
-
 	function init() {
 		var grids = Array.prototype.slice.call(document.querySelectorAll('[data-mwt-grid]'));
 		if (!grids.length) {
@@ -69,12 +52,7 @@
 			grid.classList.add('mwt-motion');
 
 			var cards = Array.prototype.slice.call(grid.querySelectorAll('.mwt-card'));
-			if (!cards.length) {
-				return;
-			}
-
-			if (!('IntersectionObserver' in window) || !supportsWAAPI) {
-				cards.forEach(bindHover);
+			if (!cards.length || !('IntersectionObserver' in window) || !supportsWAAPI) {
 				return;
 			}
 
@@ -86,24 +64,23 @@
 							return;
 						}
 						observer.unobserve(entry.target);
-						revealCard(entry.target, Math.min(batchIndex, 8) * 45);
+						revealCard(entry.target, Math.min(batchIndex, 6) * 55);
 						batchIndex += 1;
 					});
 				},
-				{ threshold: 0.15 }
+				{ threshold: 0.12 }
 			);
 
 			cards.forEach(function (card) {
 				card.style.opacity = '0';
 				observer.observe(card);
-				bindHover(card);
 			});
 		});
 	}
 
 	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', init);
+		document.addEventListener('DOMContentLoaded', init, { once: true });
 	} else {
 		init();
 	}
-}());
+})();

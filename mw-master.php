@@ -3,7 +3,7 @@
  * Plugin Name:       MW Master
  * Plugin URI:        https://mataramweb.com
  * Description:       Registrasi post type Portofolio, Service & Template (katalog MW Themes), taksonomi kategori, custom field native, showcase template siap jual, dan widget Elementor Template Grid.
- * Version:           1.5.1
+ * Version:           1.9.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Mataram Web
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MW_MASTER_VERSION', '1.5.1' );
+define( 'MW_MASTER_VERSION', '1.9.0' );
 define( 'MW_MASTER_FILE', __FILE__ );
 define( 'MW_MASTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MW_MASTER_URL', plugin_dir_url( __FILE__ ) );
@@ -38,6 +38,7 @@ require_once MW_MASTER_PATH . 'includes/class-mw-master-template-assets.php';
 require_once MW_MASTER_PATH . 'includes/class-mw-master-template-showcase.php';
 require_once MW_MASTER_PATH . 'includes/class-mw-master-template-schema.php';
 require_once MW_MASTER_PATH . 'includes/class-mw-master-updater.php';
+require_once MW_MASTER_PATH . 'includes/class-mw-master-domain-checker.php';
 require_once MW_MASTER_PATH . 'elementor/class-mw-master-elementor-init.php';
 
 /**
@@ -81,6 +82,7 @@ final class MW_Master_Plugin {
 		MW_Master_Template_Showcase::instance();
 		MW_Master_Template_Schema::instance();
 		MW_Master_Updater::instance();
+		MW_Master_Domain_Checker::instance();
 		MW_Master_Elementor_Init::instance();
 	}
 }

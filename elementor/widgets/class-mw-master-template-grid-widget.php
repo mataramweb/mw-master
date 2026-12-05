@@ -81,6 +81,24 @@ class MW_Master_Template_Grid_Widget extends Widget_Base {
 	}
 
 	/**
+	 * Opt into Elementor optimized markup.
+	 *
+	 * @return bool
+	 */
+	public function has_widget_inner_wrapper(): bool {
+		return false;
+	}
+
+	/**
+	 * Dynamic CPT query widget.
+	 *
+	 * @return bool
+	 */
+	protected function is_dynamic_content(): bool {
+		return true;
+	}
+
+	/**
 	 * Register widget controls.
 	 */
 	protected function register_controls() {
@@ -99,6 +117,23 @@ class MW_Master_Template_Grid_Widget extends Widget_Base {
 				'type'        => Controls_Manager::TEXT,
 				'default'     => '',
 				'placeholder' => __( 'Template pilihan untuk bisnis Anda', 'mw-master' ),
+			)
+		);
+
+		$this->add_control(
+			'title_tag',
+			array(
+				'label'   => __( 'Tag Heading Judul', 'mw-master' ),
+				'type'    => Controls_Manager::SELECT,
+				'default' => 'h2',
+				'options' => array(
+					'h1'  => 'H1',
+					'h2'  => 'H2',
+					'h3'  => 'H3',
+					'h4'  => 'H4',
+					'p'   => 'p',
+					'div' => 'div',
+				),
 			)
 		);
 
@@ -232,6 +267,7 @@ class MW_Master_Template_Grid_Widget extends Widget_Base {
 			'featured'    => isset( $settings['featured'] ) && 'yes' === $settings['featured'] ? '1' : '0',
 			'show_filter' => $show_all && isset( $settings['show_filter'] ) && 'yes' === $settings['show_filter'] ? '1' : '0',
 			'heading'     => isset( $settings['heading'] ) ? $settings['heading'] : '',
+			'title_tag'   => isset( $settings['title_tag'] ) ? $settings['title_tag'] : 'h2',
 			'intro'       => isset( $settings['intro'] ) ? $settings['intro'] : '',
 			'show_more'   => isset( $settings['show_more'] ) && 'yes' === $settings['show_more'] ? '1' : '0',
 			'more_text'   => isset( $settings['more_text'] ) ? $settings['more_text'] : '',

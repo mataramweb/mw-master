@@ -176,33 +176,27 @@ class MW_Master_Archives {
 	}
 
 	/**
-	 * Enqueue the Motion library and an archive card animation script.
+	 * Enqueue a lightweight zero-library Hybrid Editorial Motion script.
 	 *
 	 * @param string $handle   Script handle for the animation script.
 	 * @param string $relative Script path relative to the plugin directory.
 	 */
 	private function enqueue_motion_assets( string $handle, string $relative ) {
-		$vendor = MW_MASTER_PATH . 'assets/js/vendor/motion.min.js';
 		$script = MW_MASTER_PATH . $relative;
 
-		if ( ! is_file( $vendor ) || ! is_file( $script ) ) {
+		if ( ! is_file( $script ) ) {
 			return;
 		}
 
 		wp_enqueue_script(
-			'mw-master-motion',
-			MW_MASTER_URL . 'assets/js/vendor/motion.min.js',
-			array(),
-			(string) filemtime( $vendor ),
-			true
-		);
-
-		wp_enqueue_script(
 			$handle,
 			MW_MASTER_URL . $relative,
-			array( 'mw-master-motion' ),
+			array(),
 			(string) filemtime( $script ),
-			true
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
 		);
 	}
 

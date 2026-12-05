@@ -1,3 +1,21 @@
+/* Unslop WordPress Design System — Ink Light Neutral Ramp & Nested Radius */
+:root {
+	--mwm-bg: var(--mw-bg, #f5f7fa);
+	--mwm-surface: var(--mw-surface, #ffffff);
+	--mwm-surface-alt: #eef2f7;
+	--mwm-text: #111827;
+	--mwm-text-secondary: #4b5563;
+	--mwm-muted: #6b7280;
+	--mwm-border: rgba(17, 24, 39, 0.08);
+	--mwm-border-strong: rgba(17, 24, 39, 0.16);
+	--mwm-primary: var(--mw-primary, #0D5CE8);
+	--mwm-radius-micro: 6px;
+	--mwm-radius-ctrl: 10px;
+	--mwm-radius-card: 14px;
+	--mwm-radius-panel: 18px;
+	--mwm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /**
  * MW Master - About Hero (.mw-ab-hero) styles.
  */
@@ -97,9 +115,9 @@
 	gap: 10px;
 	color: #93bdff;
 	font-size: 11.5px;
-	font-weight: 800;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	text-transform: none;
 	line-height: 1.4;
 }
 
@@ -115,7 +133,7 @@
 	margin: 16px 0 0;
 	color: #f8fafc !important;
 	font-size: clamp(2.25rem, 4.4vw, 3.65rem) !important;
-	font-weight: 800;
+	font-weight: 600;
 	letter-spacing: -0.035em;
 	line-height: 1.08 !important;
 	max-width: 18ch;
@@ -251,9 +269,9 @@
 	margin-bottom: 16px;
 	color: #93bdff;
 	font-size: 11px;
-	font-weight: 800;
-	letter-spacing: 0.15em;
-	text-transform: uppercase;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	text-transform: none;
 }
 
 .mw-ab-stats {
@@ -274,7 +292,7 @@
 	display: block;
 	color: #ffffff;
 	font-size: clamp(1.5rem, 2.1vw, 1.85rem);
-	font-weight: 800;
+	font-weight: 600;
 	letter-spacing: -0.03em;
 	line-height: 1.1;
 }
@@ -351,3 +369,6 @@
 		will-change: auto;
 	}
 }
+
+/* Unslop tabular-nums for agency stats */
+.mw-ab-stat-num, .mw-ab-stat-val { font-variant-numeric: tabular-nums; }
