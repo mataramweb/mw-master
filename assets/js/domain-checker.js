@@ -5,6 +5,14 @@
 (function () {
 	'use strict';
 
+	function formatDateId(val) {
+		if (!val || typeof val !== 'string') {
+			return '';
+		}
+		var m = val.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+		return m ? (m[3] + '/' + m[2] + '/' + m[1]) : val;
+	}
+
 	function initWidget(root) {
 		if (!root || root.dataset.mwDcInit === '1') {
 			return;
@@ -20,6 +28,10 @@
 		var orderUrl = root.getAttribute('data-order-url') || '';
 		var cfg = window.mwDomainChecker || {};
 		var i18n = cfg.i18n || {};
+		var ajaxUrl = cfg.ajaxUrl || root.getAttribute('data-ajax-url') || '/wp-admin/admin-ajax.php';
+		var restUrl = cfg.restUrl || root.getAttribute('data-rest-url') || '/wp-json/mw-master/v1/check-domain';
+		var activeCtrl = null;
+		var reqSeq = 0;
 
 		if (!form || !input || !btn || !resBox) {
 			return;
@@ -28,7 +40,9 @@
 		function setLoading(loading) {
 			btn.disabled = loading;
 			if (loading) {
-				btn.dataset.origText = btn.textContent;
+				if (!btn.dataset.origText) {
+					btn.dataset.origText = btn.textContent;
+				}
 				btn.textContent = 'Mengecek...';
 				resBox.hidden = false;
 				resBox.className = 'mw-dc__result mw-dc__result--loading';
@@ -109,9 +123,9 @@
 
 				var fields = [
 					['Registrar', whois.registrar],
-					['Terdaftar', whois.registered],
-					['Kedaluwarsa', whois.expires],
-					['Diperbarui', whois.updated],
+					['Terdaftar', formatDateId(whois.registered)],
+					['Kedaluwarsa', formatDateId(whois.expires)],
+					['Diperbarui', formatDateId(whois.updated)],
 					['Nameserver', Array.isArray(whois.nameservers) ? whois.nameservers.join(', ') : ''],
 					['Status', Array.isArray(whois.statuses) ? whois.statuses.join(', ') : '']
 				];
@@ -178,31 +192,87 @@
 			resBox.textContent = msg || i18n.error || 'Gagal mengecek domain.';
 		}
 
+		function parseJsonResponse(r) {
+			return r.text().then(function (txt) {
+				var json = null;
+				try {
+					json = JSON.parse(txt);
+				} catch (e) {
+					json = null;
+				}
+				if (r.status === 403 || r.status >= 500 || typeof json !== 'object' || json === null) {
+					var err = new Error('retryable');
+					err.retryable = true;
+					throw err;
+				}
+				return json;
+			});
+		}
+
+		function requestViaAjax(clean, signal) {
+			var body = new URLSearchParams();
+			body.append('action', 'mw_master_check_domain');
+			body.append('domain', clean);
+
+			return fetch(ajaxUrl, {
+				method: 'POST',
+				credentials: 'omit',
+				signal: signal,
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+				body: body.toString()
+			}).then(parseJsonResponse);
+		}
+
+		function requestViaRest(clean, signal) {
+			var body = new URLSearchParams();
+			body.append('domain', clean);
+
+			return fetch(restUrl, {
+				method: 'POST',
+				credentials: 'omit',
+				signal: signal,
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+				body: body.toString()
+			}).then(parseJsonResponse);
+		}
+
 		function runCheck(domainVal) {
 			var clean = (domainVal || '').trim();
 			if (!clean) {
 				renderError(i18n.invalid || 'Masukkan nama domain yang valid.');
 				return;
 			}
-			if (!cfg.ajaxUrl || !cfg.nonce) {
+			if (!ajaxUrl && !restUrl) {
 				renderError(i18n.error || 'Konfigurasi cek domain belum termuat.');
 				return;
 			}
 
-			setLoading(true);
-			var body = new URLSearchParams();
-			body.append('action', 'mw_master_check_domain');
-			body.append('nonce', cfg.nonce);
-			body.append('domain', clean);
+			if (activeCtrl) {
+				activeCtrl.abort();
+			}
+			var mySeq = ++reqSeq;
+			activeCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+			var signal = activeCtrl ? activeCtrl.signal : undefined;
 
-			fetch(cfg.ajaxUrl, {
-				method: 'POST',
-				credentials: 'same-origin',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-				body: body.toString()
-			})
-				.then(function (r) { return r.json(); })
+			setLoading(true);
+
+			var promise = ajaxUrl
+				? requestViaAjax(clean, signal).catch(function (err) {
+					if (err && err.name === 'AbortError') {
+						throw err;
+					}
+					if (restUrl) {
+						return requestViaRest(clean, signal);
+					}
+					throw err;
+				})
+				: requestViaRest(clean, signal);
+
+			promise
 				.then(function (json) {
+					if (mySeq !== reqSeq) {
+						return;
+					}
 					setLoading(false);
 					if (json && json.success && json.data) {
 						renderResult(json.data);
@@ -211,7 +281,10 @@
 						renderError(msg);
 					}
 				})
-				.catch(function () {
+				.catch(function (err) {
+					if ((err && err.name === 'AbortError') || mySeq !== reqSeq) {
+						return;
+					}
 					setLoading(false);
 					renderError(i18n.error);
 				});

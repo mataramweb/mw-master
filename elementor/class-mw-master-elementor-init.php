@@ -196,5 +196,6 @@ class MW_Master_Elementor_Init {
 	public function enqueue_preview_scripts() {
 		$this->register_scripts();
 		wp_enqueue_script( 'mw-master-about-hero' );
+		MW_Master_Domain_Checker::instance()->enqueue_assets();
 	}
 }

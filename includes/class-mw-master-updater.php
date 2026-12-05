@@ -137,6 +137,19 @@ class MW_Master_Updater {
 			)
 		);
 
+		if ( '' !== $token && ( is_wp_error( $response ) || in_array( (int) wp_remote_retrieve_response_code( $response ), array( 401, 403 ), true ) ) ) {
+			unset( $headers['Authorization'] );
+			$token    = '';
+			$response = wp_safe_remote_get(
+				$url,
+				array(
+					'timeout'   => 15,
+					'sslverify' => true,
+					'headers'   => $headers,
+				)
+			);
+		}
+
 		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
 			// Cache negative result briefly to avoid hammering GitHub on every page load.
 			set_site_transient( self::CACHE_KEY, array( 'error' => true ), 15 * MINUTE_IN_SECONDS );
