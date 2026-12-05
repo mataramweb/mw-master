@@ -39,9 +39,32 @@ class MW_Master_Domain_Checker {
 	 */
 	private function __construct() {
 		add_shortcode( 'mw_domain_checker', array( $this, 'shortcode' ) );
+		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
 		add_action( 'wp_ajax_mw_master_check_domain', array( $this, 'ajax_check_domain' ) );
 		add_action( 'wp_ajax_nopriv_mw_master_check_domain', array( $this, 'ajax_check_domain' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ) );
+	}
+
+	/**
+	 * Register cache-proof read-only REST endpoint for domain availability checks.
+	 */
+	public function register_rest_routes() {
+		register_rest_route(
+			'mw-master/v1',
+			'/check-domain',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'rest_check_domain' ),
+				'permission_callback' => '__return_true',
+				'args'                => array(
+					'domain' => array(
+						'required'          => true,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+				),
+			)
+		);
 	}
 
 	/**
@@ -81,6 +104,7 @@ class MW_Master_Domain_Checker {
 			'mw-master-domain-checker',
 			'mwDomainChecker',
 			array(
+				'restUrl' => esc_url_raw( rest_url( 'mw-master/v1/check-domain' ) ),
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'mw_master_domain_check' ),
 				'i18n'    => array(
@@ -190,44 +214,92 @@ class MW_Master_Domain_Checker {
 	}
 
 	/**
-	 * AJAX handler for checking domain availability.
+	 * Cache-proof REST handler for checking domain availability (works across MW Cache & Cloudflare).
+	 *
+	 * @param \WP_REST_Request $request REST request.
+	 * @return \WP_REST_Response
+	 */
+	public function rest_check_domain( $request ) {
+		$raw = (string) $request->get_param( 'domain' );
+		$out = $this->handle_lookup_request( $raw );
+
+		$resp = new \WP_REST_Response( $out['body'], $out['status'] );
+		$resp->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
+		return $resp;
+	}
+
+	/**
+	 * AJAX handler for checking domain availability (fallback when REST is blocked).
 	 */
 	public function ajax_check_domain() {
-		check_ajax_referer( 'mw_master_domain_check', 'nonce' );
+		$raw = isset( $_POST['domain'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['domain'] ) ) : '';
+		$out = $this->handle_lookup_request( $raw );
 
+		if ( ! empty( $out['body']['success'] ) ) {
+			wp_send_json_success( $out['body']['data'] );
+		}
+
+		wp_send_json_error(
+			array( 'message' => (string) ( $out['body']['data']['message'] ?? __( 'Gagal mengecek domain.', 'mw-master' ) ) ),
+			$out['status']
+		);
+	}
+
+	/**
+	 * Shared rate-limited, cached domain lookup handler.
+	 *
+	 * @param string $raw Raw domain string.
+	 * @return array{status: int, body: array<string, mixed>}
+	 */
+	private function handle_lookup_request( string $raw ): array {
 		// Basic IP rate limiting: max 25 requests per minute per IP.
 		$ip       = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( (string) $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
 		$rl_key   = 'mwm_dc_rl_' . md5( $ip );
 		$rl_count = (int) get_transient( $rl_key );
 		if ( $rl_count >= 25 ) {
-			wp_send_json_error(
-				array( 'message' => __( 'Terlalu banyak permintaan. Silakan tunggu sebentar lalu coba lagi.', 'mw-master' ) ),
-				429
+			return array(
+				'status' => 429,
+				'body'   => array(
+					'success' => false,
+					'data'    => array( 'message' => __( 'Terlalu banyak permintaan. Silakan tunggu sebentar lalu coba lagi.', 'mw-master' ) ),
+				),
 			);
 		}
 		set_transient( $rl_key, $rl_count + 1, MINUTE_IN_SECONDS );
 
-		$raw = isset( $_POST['domain'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['domain'] ) ) : '';
 		$domain = $this->normalize_domain( $raw );
-
 		if ( '' === $domain ) {
-			wp_send_json_error(
-				array( 'message' => __( 'Format nama domain tidak valid. Contoh yang benar: bisnisanda.com', 'mw-master' ) ),
-				400
+			return array(
+				'status' => 400,
+				'body'   => array(
+					'success' => false,
+					'data'    => array( 'message' => __( 'Format nama domain tidak valid. Contoh yang benar: bisnisanda.com', 'mw-master' ) ),
+				),
 			);
 		}
 
-		// Return cached result if available (5 minutes).
 		$cache_key = 'mwm_dc_res_v2_' . md5( $domain );
 		$cached    = get_transient( $cache_key );
 		if ( is_array( $cached ) ) {
-			wp_send_json_success( $cached );
+			return array(
+				'status' => 200,
+				'body'   => array(
+					'success' => true,
+					'data'    => $cached,
+				),
+			);
 		}
 
 		$result = $this->lookup_domain( $domain );
 		set_transient( $cache_key, $result, 5 * MINUTE_IN_SECONDS );
 
-		wp_send_json_success( $result );
+		return array(
+			'status' => 200,
+			'body'   => array(
+				'success' => true,
+				'data'    => $result,
+			),
+		);
 	}
 
 	/**

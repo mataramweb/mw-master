@@ -184,24 +184,42 @@
 				renderError(i18n.invalid || 'Masukkan nama domain yang valid.');
 				return;
 			}
-			if (!cfg.ajaxUrl || !cfg.nonce) {
+			if (!cfg.restUrl && !cfg.ajaxUrl) {
 				renderError(i18n.error || 'Konfigurasi cek domain belum termuat.');
 				return;
 			}
 
 			setLoading(true);
-			var body = new URLSearchParams();
-			body.append('action', 'mw_master_check_domain');
-			body.append('nonce', cfg.nonce);
-			body.append('domain', clean);
 
-			fetch(cfg.ajaxUrl, {
-				method: 'POST',
-				credentials: 'same-origin',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-				body: body.toString()
-			})
-				.then(function (r) { return r.json(); })
+			var fetchAjax = function () {
+				var body = new URLSearchParams();
+				body.append('action', 'mw_master_check_domain');
+				if (cfg.nonce) {
+					body.append('nonce', cfg.nonce);
+				}
+				body.append('domain', clean);
+
+				return fetch(cfg.ajaxUrl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+					body: body.toString()
+				}).then(function (r) { return r.json(); });
+			};
+
+			var primary = cfg.restUrl
+				? fetch(cfg.restUrl + (cfg.restUrl.indexOf('?') === -1 ? '?' : '&') + 'domain=' + encodeURIComponent(clean), {
+					method: 'GET',
+					cache: 'no-store',
+					headers: { 'Accept': 'application/json' }
+				})
+					.then(function (r) { return r.json(); })
+					.catch(function () {
+						return cfg.ajaxUrl ? fetchAjax() : Promise.reject(new Error('lookup_failed'));
+					})
+				: fetchAjax();
+
+			primary
 				.then(function (json) {
 					setLoading(false);
 					if (json && json.success && json.data) {
