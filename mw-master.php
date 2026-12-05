@@ -3,7 +3,7 @@
  * Plugin Name:       MW Master
  * Plugin URI:        https://mataramweb.com
  * Description:       Registrasi post type Portofolio, Service & Template (katalog MW Themes), taksonomi kategori, custom field native, showcase template siap jual, dan widget Elementor Template Grid.
- * Version:           1.9.0
+ * Version:           1.9.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Mataram Web
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MW_MASTER_VERSION', '1.9.0' );
+define( 'MW_MASTER_VERSION', '1.9.1' );
 define( 'MW_MASTER_FILE', __FILE__ );
 define( 'MW_MASTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MW_MASTER_URL', plugin_dir_url( __FILE__ ) );
@@ -84,6 +84,31 @@ final class MW_Master_Plugin {
 		MW_Master_Updater::instance();
 		MW_Master_Domain_Checker::instance();
 		MW_Master_Elementor_Init::instance();
+
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_site_unslop_styles' ), 35 );
+		add_action( 'elementor/preview/enqueue_styles', array( $this, 'enqueue_site_unslop_styles' ), 35 );
+	}
+
+	/**
+	 * Enqueue Mataram Web global Unslop design layer (replaces child theme CSS).
+	 * Never loaded inside the Elementor editor panel shell.
+	 */
+	public function enqueue_site_unslop_styles() {
+		if ( wp_style_is( 'mw-engine-mataramweb-unslop', 'enqueued' ) ) {
+			return;
+		}
+
+		$asset = MW_Master_Template_Assets::resolve_asset( 'assets/css/mataramweb-unslop.css' );
+		if ( ! $asset['exists'] ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'mw-master-site-unslop',
+			$asset['url'],
+			array(),
+			$asset['version']
+		);
 	}
 }
 

@@ -1,0 +1,671 @@
+/**
+ * Mataram Web — Unslop WordPress Design System (v1.0.4)
+ * Credit: Adapted from unslop by Damir Sokolovsky (@heydamir, CC BY 4.0).
+ *
+ * Global 9-Pass Craft Layer on top of parent theme `mw-engine` (auto-update safe).
+ */
+
+:root {
+	/* Ink Light Neutral Ramp */
+	--mw-bg: #f5f7fa;
+	--mw-surface: #ffffff;
+	--mw-surface-alt: #eef2f7;
+	--mw-text: #111827;
+	--mw-text-secondary: #4b5563;
+	--mw-muted: #6b7280;
+	--mw-border: rgba(17, 24, 39, 0.08);
+	--mw-border-strong: rgba(17, 24, 39, 0.16);
+	--mw-primary: #0D5CE8;
+	--mw-primary-dark: #0A49B8;
+
+	/* Nested Radius Math (inner = max(4px, outer - padding)) */
+	--mw-radius-micro: 6px;
+	--mw-radius-ctrl: 10px;
+	--mw-radius-card: 14px;
+	--mw-radius-panel: 18px;
+
+	/* Hybrid Editorial Motion tokens */
+	--mw-ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+	--mw-dur-hover: 160ms;
+	--mw-dur-enter: 380ms;
+	--mw-dur-media: 420ms;
+}
+
+/* ==========================================================================
+   Pass 1 & 2: Calm Light Canvas & Quiet Chrome
+   ========================================================================== */
+body {
+	background-color: var(--mw-bg);
+	background-image: none;
+	color: var(--mw-text);
+}
+
+.mw-header .mw-btn,
+.mw-header a.mw-header-cta,
+.mw-header .mw-cta-btn {
+	border-radius: var(--mw-radius-ctrl) !important;
+	font-weight: 500;
+	box-shadow: none;
+}
+
+/* ==========================================================================
+   Pass 4 & 5: Typography Hierarchy (400-600), Sentence Case & Tabular Nums
+   ========================================================================== */
+.mw-heading-eyebrow,
+.mw-ab-kicker,
+.mwt-kicker,
+.mw-cta-badge,
+.mw-price-badge,
+.mw-ab-card-kicker,
+.mwe-impact__kicker,
+.mwm-team-role,
+.mwm-loc-meta li strong {
+	text-transform: none !important;
+	letter-spacing: 0.01em !important;
+	font-weight: 500 !important;
+}
+
+.mw-heading-eyebrow {
+	border-radius: var(--mw-radius-micro) !important;
+}
+
+.mw-heading-title,
+.mwt-section-title,
+.mwe-impact__title {
+	font-weight: 600 !important;
+	letter-spacing: -0.02em;
+	color: var(--mw-text);
+}
+
+.mw-heading-desc,
+.mwt-section-desc {
+	color: var(--mw-text-secondary);
+	font-weight: 400;
+	line-height: 1.6;
+}
+
+.mwt-price,
+.mwt-card-price,
+.mw-price,
+.mw-price-amount,
+.mw-price-value,
+.mw-price-num,
+.price,
+.mw-ab-stat strong,
+.mw-ab-stat-num,
+.mw-step-num,
+.mwm-step-marker,
+.mwe-gr__score,
+[data-tabular-nums] {
+	font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Pass 6 & 8: Global Full-Bleed Architectural Hero (.mw-ab-hero)
+   ========================================================================== */
+.elementor-element-hm1hero,
+.elementor-element-ab10001 {
+	--padding-left: 0px !important;
+	--padding-right: 0px !important;
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+}
+
+.elementor-element-hm1hero > .e-con-inner,
+.elementor-element-ab10001 > .e-con-inner {
+	max-width: 100% !important;
+	width: 100% !important;
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+}
+
+.mw-ab-hero {
+	width: 100%;
+	border-radius: 0;
+	background: linear-gradient(180deg, #071329 0%, #0b1c3d 100%) !important;
+	padding: 56px 0 64px !important;
+}
+
+/* Remove decorative glowing grid & concentric blob rings on all pages */
+.mw-ab-hero::before,
+.mw-ab-hero::after {
+	display: none !important;
+}
+
+/* Align inner Hero container pixel-for-pixel with .mw-container (1240px) */
+.mw-ab-hero .mw-ab-in {
+	width: 100% !important;
+	max-width: calc(var(--mw-container-width, 1240px) + 40px) !important;
+	margin-left: auto !important;
+	margin-right: auto !important;
+	padding-left: 20px !important;
+	padding-right: 20px !important;
+	box-sizing: border-box !important;
+}
+
+.mw-ab-hero .mw-ab-title {
+	font-weight: 600 !important;
+	letter-spacing: -0.025em;
+}
+
+.mw-ab-hero .mw-ab-btn,
+.mw-ab-hero .mw-ab-actions a {
+	border-radius: var(--mw-radius-ctrl) !important;
+	font-weight: 500;
+	box-shadow: none !important;
+}
+
+.mw-ab-hero .mw-ab-card {
+	background: rgba(255, 255, 255, 0.04) !important;
+	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	border-radius: var(--mw-radius-panel) !important;
+	box-shadow: none !important;
+	backdrop-filter: none !important;
+}
+
+.mw-ab-hero .mw-ab-stat {
+	background: rgba(255, 255, 255, 0.04) !important;
+	border: 1px solid rgba(255, 255, 255, 0.08) !important;
+	border-radius: var(--mw-radius-ctrl) !important;
+}
+
+/* ==========================================================================
+   Domain Checker — Harmonized Ink Surface + Brand Blue CTA
+   ========================================================================== */
+.elementor-element-26e1100 {
+	padding-top: 24px !important;
+	padding-bottom: 24px !important;
+}
+
+#domain-form img[src=""],
+.wdc-form img[src=""] {
+	display: none !important;
+}
+
+#domain-form .input-group,
+.wdc-form .input-group {
+	display: flex;
+	align-items: stretch;
+	gap: 8px;
+	max-width: 760px !important;
+	margin: 0 auto;
+	padding: 8px;
+	background: var(--mw-surface);
+	border: 1px solid var(--mw-border-strong);
+	border-radius: var(--mw-radius-card);
+	box-shadow: 0 2px 8px -2px rgba(17, 24, 39, 0.06);
+}
+
+#domain-form #Search.form-control,
+.wdc-form #Search.form-control {
+	flex: 1 1 auto;
+	height: 48px;
+	padding: 0 16px;
+	font-size: 15px;
+	font-weight: 400;
+	color: var(--mw-text);
+	background: var(--mw-surface-alt);
+	border: 1px solid transparent;
+	border-radius: var(--mw-radius-ctrl);
+	box-shadow: none;
+	transition: border-color var(--mw-dur-hover) ease, background-color var(--mw-dur-hover) ease;
+}
+
+#domain-form #Search.form-control:focus,
+.wdc-form #Search.form-control:focus {
+	background: var(--mw-surface);
+	border-color: var(--mw-primary);
+	outline: none;
+}
+
+#domain-form .input-group-btn,
+.wdc-form .input-group-btn {
+	display: flex;
+	width: auto;
+}
+
+#domain-form #Submit,
+.wdc-form #Submit {
+	height: 48px;
+	padding: 0 24px;
+	font-size: 15px;
+	font-weight: 600;
+	text-transform: none !important;
+	letter-spacing: 0 !important;
+	color: #ffffff !important;
+	background: var(--mw-primary) !important;
+	border: 1px solid var(--mw-primary) !important;
+	border-radius: var(--mw-radius-ctrl) !important;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background-color var(--mw-dur-hover) ease, transform var(--mw-dur-hover) var(--mw-ease-editorial);
+}
+
+#domain-form #Submit:hover,
+.wdc-form #Submit:hover {
+	background: var(--mw-primary-dark) !important;
+	border-color: var(--mw-primary-dark) !important;
+}
+
+#domain-form #Submit:active,
+.wdc-form #Submit:active {
+	transform: scale(0.985);
+}
+
+@media (max-width: 640px) {
+	#domain-form .input-group,
+	.wdc-form .input-group {
+		flex-direction: column;
+	}
+
+	#domain-form #Submit,
+	.wdc-form #Submit {
+		width: 100%;
+	}
+}
+
+/* ==========================================================================
+   Tentang Kami & Global Sections: Story, Vision, Team, Steps, Location, CTA
+   ========================================================================== */
+/* Remove decorative blur blobs & rings (preserve .mwe-impact__frame::before aspect-ratio spacer!) */
+.mwe-impact__media::before,
+.mwe-impact__media::after,
+.mw-vm-vision::before,
+.mw-vm-vision::after {
+	display: none !important;
+}
+
+.mwe-btn,
+.mwm-video-cta,
+.mwm-loc-wa {
+	border-radius: var(--mw-radius-ctrl) !important;
+	font-weight: 500;
+}
+
+/* Team portraits: keep faces & eyes framed cleanly on mobile and desktop */
+.mwm-team-media img,
+.elementor .mwm-team-media img {
+	object-fit: cover !important;
+	object-position: center 15% !important;
+}
+
+.mwm-team-social a,
+.mwm-team-card .mwm-team-links a {
+	border-radius: 8px !important;
+}
+
+/* Process step markers: clean Nested Radius squircle instead of full circle */
+.mwm-step-marker {
+	border-radius: var(--mw-radius-ctrl) !important;
+}
+
+/* Location map: eliminate dark #0f172a box & ensure full-fill responsive iframe */
+.mwm-loc-map {
+	background: var(--mw-surface-alt) !important;
+	border: 1px solid var(--mw-border);
+	border-radius: var(--mw-radius-card) !important;
+	overflow: hidden !important;
+	min-height: 340px;
+}
+
+.mwm-loc-map iframe {
+	width: 100% !important;
+	height: 100% !important;
+	min-height: 340px !important;
+	display: block !important;
+	border: 0 !important;
+}
+
+/* Bottom CTA banner: calm badge, zero decorative pulse animation */
+.mw-btn--pulse,
+.mw-btn--pulse::before,
+.mw-btn--pulse::after {
+	animation: none !important;
+}
+
+.mw-cta-badge {
+	background: rgba(255, 255, 255, 0.14) !important;
+	color: #ffffff !important;
+	border: 1px solid rgba(255, 255, 255, 0.22) !important;
+	border-radius: var(--mw-radius-micro) !important;
+}
+
+/* ==========================================================================
+   Pass 3 & 7: Quiet Hairline Cards & Hybrid Editorial Motion
+   ========================================================================== */
+.mw-icon-box,
+.mw-price-card,
+.mw-step-card,
+.mwe-gr__card,
+.mwt-card,
+.mwm-work,
+.mwm-listing__item,
+.mwm-team-card,
+[data-mwm-svc-card] {
+	background: var(--mw-surface);
+	border: 1px solid var(--mw-border);
+	border-radius: var(--mw-radius-card);
+	box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+	transition: transform var(--mw-dur-hover) var(--mw-ease-editorial),
+		border-color var(--mw-dur-hover) ease,
+		box-shadow var(--mw-dur-hover) var(--mw-ease-editorial);
+}
+
+.mw-icon-box:hover,
+.mw-price-card:hover,
+.mwt-card:hover,
+.mwt-card:focus-within,
+.mwm-work:hover,
+.mwm-work:focus-within,
+.mwm-listing__item:hover,
+.mwm-listing__item:focus-within,
+.mwm-team-card:hover,
+[data-mwm-svc-card]:hover,
+[data-mwm-svc-card]:focus-within {
+	transform: translateY(-3px);
+	border-color: var(--mw-border-strong);
+	box-shadow: 0 10px 24px -10px rgba(17, 24, 39, 0.10),
+		0 2px 6px -2px rgba(17, 24, 39, 0.04);
+}
+
+.mw-price-badge,
+.mwt-badge {
+	border-radius: var(--mw-radius-micro) !important;
+}
+
+.mw-price-cta,
+.mw-price-btn,
+.mw-cta-btn,
+.mwt-btn {
+	border-radius: var(--mw-radius-ctrl) !important;
+	font-weight: 500;
+}
+
+.mw-cta-banner,
+[class*="cta-banner"] {
+	border-radius: var(--mw-radius-panel);
+}
+
+/* Google Reviews desktop soft edge fade */
+@media (min-width: 1025px) {
+	.mwe-gr__viewport,
+	.mwe-gr__track-wrap {
+		-webkit-mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
+		mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
+	}
+}
+
+/* ==========================================================================
+   Pass 6: Mobile Layout Polish (375px-767px)
+   ========================================================================== */
+@media (max-width: 767px) {
+	body .elementor .elementor-element.elementor-element-hm3cards,
+	body .elementor .elementor-element.elementor-element-hm3cards.mw-price-carousel-track,
+	body .mw-price-carousel-track {
+		display: flex !important;
+		flex-direction: column !important;
+		flex-wrap: nowrap !important;
+		gap: 16px !important;
+		overflow-x: visible !important;
+		scroll-snap-type: none !important;
+		padding-left: 0 !important;
+		padding-right: 0 !important;
+	}
+
+	body .elementor .elementor-element.elementor-element-hm3cards > .e-con,
+	body .elementor .elementor-element.elementor-element-hm3cards > .mw-price-carousel-slide,
+	body .mw-price-carousel-track > .mw-price-carousel-slide {
+		width: 100% !important;
+		max-width: 100% !important;
+		min-width: 0 !important;
+		flex: 1 1 100% !important;
+		margin-left: 0 !important;
+		margin-right: 0 !important;
+	}
+
+	body .mw-price-carousel-nav,
+	body .mw-price-carousel-hint,
+	body .mw-price-carousel-dots {
+		display: none !important;
+	}
+
+	/* Uniform full-width stacked buttons on mobile */
+	.mwm-loc-actions,
+	.mw-cta-actions,
+	.mw-ab-actions {
+		display: flex !important;
+		flex-direction: column !important;
+		gap: 12px !important;
+		width: 100% !important;
+	}
+
+	.mwm-loc-actions a,
+	.mw-cta-actions a,
+	.mw-ab-actions a {
+		width: 100% !important;
+		justify-content: center !important;
+		text-align: center !important;
+	}
+
+	.mwm-loc-map,
+	.mwm-loc-map iframe {
+		min-height: 280px !important;
+	}
+}
+
+/* ==========================================================================
+   Unslop Editorial Site Footer (#colophon.mw-footer) + Floating WA Clearance
+   ========================================================================== */
+#colophon.mw-footer {
+	background: #0b132b !important;
+	background-image: none !important;
+	color: #cbd5e1 !important;
+	border-top: 1px solid rgba(255, 255, 255, 0.08);
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+}
+
+#colophon.mw-footer .mw-footer-widgets-area {
+	padding: 64px 0 48px !important;
+}
+
+#colophon.mw-footer .mw-footer-grid.mw-footer-cols-4 {
+	display: grid !important;
+	grid-template-columns: 1.45fr 1fr 1fr 1.25fr !important;
+	gap: 40px !important;
+	align-items: start;
+}
+
+#colophon.mw-footer .mw-footer-widget-title {
+	margin: 0 0 16px !important;
+	padding: 0 !important;
+	font-size: 14px !important;
+	font-weight: 600 !important;
+	line-height: 1.4 !important;
+	letter-spacing: 0 !important;
+	text-transform: none !important;
+	color: #ffffff !important;
+}
+
+#colophon.mw-footer .mw-footer-widget-title::after,
+#colophon.mw-footer .mw-footer-widget-title::before {
+	display: none !important;
+}
+
+#colophon.mw-footer .mw-footer-about-desc {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.65;
+	color: #94a3b8;
+	max-width: 320px;
+}
+
+#colophon.mw-footer .mw-footer-links,
+#colophon.mw-footer .mw-footer-contact-list {
+	list-style: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+#colophon.mw-footer .mw-footer-links li,
+#colophon.mw-footer .mw-footer-contact-list li {
+	margin: 0 !important;
+	padding: 0 !important;
+	font-size: 14px;
+	line-height: 1.5;
+	color: #cbd5e1;
+}
+
+#colophon.mw-footer .mw-footer-links a,
+#colophon.mw-footer .mw-footer-contact-list a {
+	color: #cbd5e1 !important;
+	text-decoration: none !important;
+	transition: color 160ms ease;
+	font-variant-numeric: tabular-nums;
+}
+
+#colophon.mw-footer .mw-footer-links a:hover,
+#colophon.mw-footer .mw-footer-contact-list a:hover {
+	color: #ffffff !important;
+	transform: none !important;
+}
+
+#colophon.mw-footer .mw-footer-contact-list li {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+#colophon.mw-footer .mw-footer-contact-list svg {
+	flex-shrink: 0;
+	margin-top: 3px;
+	color: #64748b;
+}
+
+#colophon.mw-footer .mw-footer-bottom {
+	background: rgba(5, 10, 24, 0.45) !important;
+	border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+	padding: 20px 0 24px !important;
+}
+
+#colophon.mw-footer .mw-footer-bottom-inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+#colophon.mw-footer .mw-copyright {
+	margin: 0;
+	font-size: 13px;
+	color: #94a3b8;
+	font-variant-numeric: tabular-nums;
+}
+
+#colophon.mw-footer .mw-footer-bottom-side {
+	padding-right: 188px;
+}
+
+#colophon.mw-footer .mw-footer-bottom-menu {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 20px;
+}
+
+#colophon.mw-footer .mw-footer-bottom-menu a {
+	font-size: 13px;
+	color: #94a3b8 !important;
+	text-decoration: none !important;
+	transition: color 160ms ease;
+}
+
+#colophon.mw-footer .mw-footer-bottom-menu a:hover {
+	color: #ffffff !important;
+}
+
+@media (max-width: 1024px) {
+	#colophon.mw-footer .mw-footer-grid.mw-footer-cols-4 {
+		grid-template-columns: repeat(2, 1fr) !important;
+		gap: 32px !important;
+	}
+	#colophon.mw-footer .mw-footer-bottom-side {
+		padding-right: 0;
+	}
+	#colophon.mw-footer .mw-footer-bottom {
+		padding-bottom: 80px !important;
+	}
+}
+
+@media (max-width: 767px) {
+	#colophon.mw-footer .mw-footer-widgets-area {
+		padding: 48px 0 36px !important;
+	}
+	#colophon.mw-footer .mw-footer-grid.mw-footer-cols-4 {
+		grid-template-columns: 1fr !important;
+		gap: 28px !important;
+	}
+	#colophon.mw-footer .mw-footer-bottom-inner {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+	}
+	#colophon.mw-footer .mw-footer-bottom-menu {
+		gap: 16px;
+	}
+}
+
+.mwe-fwa.mwe-fwa--right {
+	right: 20px;
+	bottom: 20px;
+	z-index: 90;
+	border-radius: var(--mw-radius-ctrl) !important;
+}
+
+/* ==========================================================================
+   Anti-Override Elementor Media Frame Lock & Reduced Motion
+   ========================================================================== */
+.mwm-listing__media,
+.elementor .mwm-listing__media {
+	position: relative;
+	width: 100%;
+	max-width: 100%;
+	overflow: hidden;
+}
+
+.mwm-listing__media img,
+.elementor .mwm-listing__media img {
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	object-fit: cover !important;
+	object-position: center !important;
+	contain-intrinsic-size: auto !important;
+	transition: transform var(--mw-dur-media) var(--mw-ease-editorial) !important;
+}
+
+.mwm-listing__item:hover .mwm-listing__media img,
+.mwm-listing__item:focus-within .mwm-listing__media img {
+	transform: scale(1.035) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mw-icon-box,
+	.mw-price-card,
+	.mwt-card,
+	.mwm-work,
+	.mwm-listing__item,
+	.mwm-team-card,
+	[data-mwm-svc-card],
+	.mwm-listing__media img {
+		transform: none !important;
+		transition: none !important;
+	}
+}
